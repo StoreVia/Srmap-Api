@@ -157,6 +157,7 @@ const STARTUP_PAGES = [
   { value: "timetable", label: "Timetable", icon: <CalendarDays className="h-4 w-4" /> },
 ] as const;
 
+const REPORT_ISSUE_TYPES = ["Bug", "UI Issue", "Contact"];
 const MOBILE_NAVIGATION_OPTIONS = [
   { value: "single", label: "Single row", description: "Shows every navigation option in one horizontally scrollable bar at the bottom." },
   { value: "double", label: "Double rows", description: "Uses two compact rows in the bottom bar, so more navigation options are visible at once." },
@@ -295,7 +296,10 @@ const SettingsContent = () => {
   useEffect(() => {
     const reportParam = searchParams.get("report");
     if (reportParam !== null) {
-      setInitialReportType(reportParam || "Feedback");
+      const reportType = REPORT_ISSUE_TYPES.find(
+        (type) => type.toLowerCase() === reportParam.toLowerCase()
+      );
+      setInitialReportType(reportType || "Bug");
       setShowReportModal(true);
     }
     if (searchParams.has("database") || searchParams.get("database") !== null) {
@@ -404,7 +408,7 @@ const SettingsContent = () => {
       {showReportModal && (
         <ReportIssue
           onClose={() => setShowReportModal(false)}
-          issueTypes={["Bug", "UI Issue", "Feature Request", "Feedback", "Suggestion", "Contact"]}
+          issueTypes={REPORT_ISSUE_TYPES}
           initialType={initialReportType}
         />
       )}
@@ -735,7 +739,7 @@ const SettingsContent = () => {
             <ActionRow
               icon={<Flag className="h-4 w-4" />}
               label="Report an Issue"
-              sub="Bugs, UI issues, or feature requests"
+              sub="Bug reports, UI issues, or contact"
               onClick={() => setShowReportModal(true)}
             />
             <ActionRow

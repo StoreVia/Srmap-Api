@@ -28,7 +28,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "vacant", priority: 0.75, changeFrequency: "weekly" as const },
     { path: "markattendance", priority: 0.85, changeFrequency: "weekly" as const },
     { path: "feedback", priority: 0.7, changeFrequency: "monthly" as const },
-    { path: "arcade", priority: 0.7, changeFrequency: "monthly" as const },
     { path: "share", priority: 0.7, changeFrequency: "weekly" as const },
     { path: "profile", priority: 0.6, changeFrequency: "monthly" as const },
     { path: "settings", priority: 0.5, changeFrequency: "monthly" as const },

@@ -24,7 +24,7 @@ interface DiscordEmbedMessage {
 export async function POST(req: NextRequest) {
   const body = await req.json();
   const { title, reason: bug_description, time: timestamp } = body;
-  const validTitles = ["Bug", "Feature Request", "UI Issue", "Contact", "Error", "Feedback", "feedback", "Suggestion", "suggestion"];
+  const validTitles = ["Bug", "UI Issue", "Contact", "Error"];
 
   const auth = await requireAuthResponse(req);
   if (auth instanceof NextResponse) return auth;
@@ -79,16 +79,6 @@ export async function POST(req: NextRequest) {
         case "ui":
         case "ui issue":
           successMessage = "UI Bug Reported Successfully!";
-          break;
-        case "requestfeature":
-        case "feature request":
-          successMessage = "Feature Requested Successfully!";
-          break;
-        case "feedback":
-          successMessage = "Feedback Submitted Successfully!";
-          break;
-        case "suggestion":
-          successMessage = "Suggestion Submitted Successfully!";
           break;
         case "contact":
           successMessage = "We Will Respond In 24 Hours To The Email Provided.";

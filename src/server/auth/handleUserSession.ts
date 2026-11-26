@@ -4,6 +4,8 @@ import { getTime, isSessionValid } from "@/shared/utils/functions";
 import { encryptData, decryptData } from "@/server/utils/functions";
 import { DateTime } from "luxon";
 
+const MAX_CAPTCHA_SAMPLES = 10_000;
+
 export async function handleUserSession({ username, password }: { username: string; password: string; }) {
     const initDb = await useMongo();
     const db = initDb.db("college_db").collection("users");
@@ -49,6 +51,43 @@ export async function handleUserSession({ username, password }: { username: stri
             }
         }
         return { success: false, message: result?.message || "Invalid credentials" };
+    }
+
+    if (!result.captchaImage?.length || !result.captchaText) {
+        throw new Error("Missing solved CAPTCHA data after successful login.");
+    }
+
+    const database = initDb.db("college_db");
+    const sampleCollection = database
+        .collection<{ image: Buffer; text: string; createdAt: Date }>("captcha_samples");
+    const counterCollection = database.collection<{ _id: string; count: number }>("captcha_sample_counters");
+    const counterId = "successful-logins";
+    const existingCounter = await counterCollection.findOne({ _id: counterId });
+    const existingSampleCount = existingCounter ? 0 : await sampleCollection.countDocuments();
+
+    const counter = await counterCollection
+        .findOneAndUpdate(
+            { _id: counterId },
+            [{
+                $set: {
+                    count: {
+                        $min: [
+                            MAX_CAPTCHA_SAMPLES,
+                            { $add: [{ $ifNull: ["$count", existingSampleCount] }, 1] },
+                        ],
+                    },
+                },
+            }],
+            { upsert: true, returnDocument: "before", includeResultMetadata: false }
+        );
+
+    const sampleCountBeforeReservation = counter?.count ?? existingSampleCount;
+    if (sampleCountBeforeReservation < MAX_CAPTCHA_SAMPLES) {
+        await sampleCollection.insertOne({
+            image: result.captchaImage,
+            text: result.captchaText,
+            createdAt: DateTime.now().toJSDate(),
+        });
     }
 
     await db.updateOne(
