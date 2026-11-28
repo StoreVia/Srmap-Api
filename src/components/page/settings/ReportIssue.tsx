@@ -128,7 +128,7 @@ const ReportIssue = ({
               onValueChange={setIssueType}
               disabled={issueTypes.length === 1}
             >
-              <SelectTrigger>
+              <SelectTrigger className="text-base">
                 <SelectValue placeholder="Select Issue Type" />
               </SelectTrigger>
               <SelectContent>
@@ -144,6 +144,7 @@ const ReportIssue = ({
           <div>
             <Label>Description</Label>
             <Textarea
+              className="text-base"
               placeholder="Describe the issue..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}

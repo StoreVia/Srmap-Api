@@ -67,12 +67,7 @@ async function attemptLogin(username: string, password: string): Promise<LoginRe
     throw new Error("SRM server is unreachable. Please try again later.");
   }
 
-  return {
-    success: true,
-    sessionId: jsessionId,
-    captchaImage: captchaBuffer,
-    captchaText: captchaTextRaw,
-  };
+  return { success: true, sessionId: jsessionId };
 }
 
 async function login(username: string, password: string): Promise<LoginResponse> {

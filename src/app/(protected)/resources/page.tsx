@@ -304,7 +304,7 @@ const Resources = () => {
                         placeholder="Search subjects by code or name across all years (e.g. CSE 102, Physics, Economics)..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-11 pr-24 h-12 w-full text-sm rounded-xl border-primary/25 focus-visible:ring-primary shadow-sm [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
+                        className="pl-11 pr-24 h-12 w-full text-base rounded-xl border-primary/25 focus-visible:ring-primary shadow-sm [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
                     />
                     <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
                         {searchQuery && (

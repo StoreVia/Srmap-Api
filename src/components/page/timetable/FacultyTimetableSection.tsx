@@ -283,7 +283,7 @@ export function FacultyTimetableSection({ subjects }: FacultyTimetableSectionPro
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search any faculty..."
-                    className="h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-xs placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                    className="h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-base placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
                   />
                 </div>
                 <Button type="submit" size="sm" variant="outline" className="h-9 px-2.5 shrink-0" disabled={isSearching}>
