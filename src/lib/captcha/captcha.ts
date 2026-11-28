@@ -1,112 +1,73 @@
-import sharp from "sharp";
-import * as tf from "@tensorflow/tfjs";
-import * as tfliteModule from "tfjs-tflite-node";
-import { captchaModelPath } from "@/static/captcha/captchaModel";
+import path from "node:path";
+import * as ort from "onnxruntime-node";
+import { PNG } from "pngjs";
 
-const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_";
-const IDX_TO_CHAR: Record<number, string> = {};
-for (let i = 0; i < CHARS.length; i++) {
-    IDX_TO_CHAR[i] = CHARS[i];
+const CHARSET = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+const BLANK_IDX = 34;
+const WIDTH = 220;
+const HEIGHT = 30;
+
+const globalForOrt = globalThis as unknown as {
+  captchaSessionPromise?: Promise<ort.InferenceSession>;
+};
+
+export function getCaptchaSession(): Promise<ort.InferenceSession> {
+  if (!globalForOrt.captchaSessionPromise) {
+    const modelPath = path.join(process.cwd(), "src/lib/captcha/model/model.onnx");
+    globalForOrt.captchaSessionPromise = ort.InferenceSession.create(modelPath);
+  }
+  return globalForOrt.captchaSessionPromise;
 }
 
-let cachedModel: any = null;
-let loadingPromise: Promise<any> | null = null;
+export function decodeCaptchaOutput(logits: Float32Array): string {
+  let text = "";
+  for (let pos = 0; pos < 5; pos++) {
+    const offset = pos * 35;
+    let maxIdx = 0;
+    let maxVal = logits[offset];
 
-const loadTFLiteModel = tfliteModule.loadTFLiteModel;
-
-export async function getCaptchaModel(): Promise<any> {
-    if (cachedModel) return cachedModel;
-    if (loadingPromise) return await loadingPromise;
-
-    loadingPromise = (async () => {
-        try {
-            console.log("[Captcha Solver] Loading model from:- ", captchaModelPath);
-            if (typeof loadTFLiteModel !== "function") {
-                throw new Error("Captcha model failed to load!");
-            }
-            cachedModel = await loadTFLiteModel(captchaModelPath);
-            console.log("[Captcha Solver] Model successfully loaded and cached!");
-            return cachedModel;
-        } catch (error) {
-            console.error("[Captcha Solver] Failed to load TFLite model:", error);
-            loadingPromise = null;
-            throw error;
-        }
-    })();
-
-    return await loadingPromise;
-}
-
-export async function preprocessCaptcha(imageBuffer: Buffer): Promise<tf.Tensor4D> {
-    const { data, info } = await sharp(imageBuffer)
-        .extract({ left: 0, top: 0, width: 120, height: 25 })
-        .grayscale()
-        .raw()
-        .toBuffer({ resolveWithObject: true });
-
-    const floatArray = new Float32Array(info.width * info.height);
-    for (let i = 0; i < data.length; i++) {
-        floatArray[i] = data[i] / 255.0;
+    for (let charIdx = 1; charIdx < 35; charIdx++) {
+      const value = logits[offset + charIdx];
+      if (value > maxVal) {
+        maxVal = value;
+        maxIdx = charIdx;
+      }
     }
 
-    return tf.tensor4d(floatArray, [1, 25, 120, 1], "float32");
+    if (maxIdx === BLANK_IDX) break;
+    text += CHARSET[maxIdx];
+  }
+  return text;
 }
-
-export function decodeCaptchaOutput(outputTensor: tf.Tensor): string {
-    const data = outputTensor.dataSync();
-    let predictedText = "";
-
-    for (let charIdx = 0; charIdx < 5; charIdx++) {
-        let maxVal = -Infinity;
-        let maxClass = 0;
-        const offset = charIdx * 37;
-
-        for (let classIdx = 0; classIdx < 37; classIdx++) {
-            const val = data[offset + classIdx];
-            if (val > maxVal) {
-                maxVal = val;
-                maxClass = classIdx;
-            }
-        }
-
-        predictedText += IDX_TO_CHAR[maxClass] || "";
-    }
-
-    return predictedText.replace(/_/g, "");
-}
-
-let inferenceLock: Promise<void> = Promise.resolve();
 
 export async function solveCaptcha(imageBuffer: Buffer): Promise<string | null> {
-    const previousLock = inferenceLock;
-    let releaseLock!: () => void;
-    inferenceLock = new Promise<void>((resolve) => {
-        releaseLock = resolve;
-    });
-
-    await previousLock;
-
-    let inputTensor: tf.Tensor4D | null = null;
-    let outputTensor: tf.Tensor | null = null;
-
-    try {
-        const model = await getCaptchaModel();
-        inputTensor = await preprocessCaptcha(imageBuffer);
-        outputTensor = model.predict(inputTensor) as tf.Tensor;
-
-        const captchaText = decodeCaptchaOutput(outputTensor);
-        console.log("Captcha Solved");
-        return captchaText || null;
-    } catch (error: any) {
-        console.error("[Captcha Solver] Error solving captcha:", error?.message || error);
-        return null;
-    } finally {
-        if (inputTensor) {
-            try { inputTensor.dispose(); } catch (_) {}
-        }
-        if (outputTensor) {
-            try { outputTensor.dispose(); } catch (_) {}
-        }
-        releaseLock();
+  try {
+    const png = PNG.sync.read(imageBuffer);
+    if (png.width !== WIDTH || png.height !== HEIGHT) {
+      throw new Error(`Expected ${WIDTH}x${HEIGHT} PNG, got ${png.width}x${png.height}`);
     }
+
+    const inputData = new Float32Array(WIDTH * HEIGHT);
+    for (let i = 0; i < WIDTH * HEIGHT; i++) {
+      const r = png.data[i * 4];
+      const g = png.data[i * 4 + 1];
+      const b = png.data[i * 4 + 2];
+      const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+      inputData[i] = gray / 255.0;
+    }
+
+    const session = await getCaptchaSession();
+    const inputTensor = new ort.Tensor("float32", inputData, [1, 1, HEIGHT, WIDTH]);
+    const results = await session.run({
+      [session.inputNames[0]]: inputTensor,
+    });
+    const logits = results[session.outputNames[0]].data as Float32Array;
+    const captchaText = decodeCaptchaOutput(logits);
+
+    console.log("Captcha Solved");
+    return captchaText || null;
+  } catch (error) {
+    console.error("[Captcha Solver] Error solving captcha:", error instanceof Error ? error.message : error);
+    return null;
+  }
 }
