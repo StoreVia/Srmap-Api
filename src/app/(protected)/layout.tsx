@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, Suspense } from "react";
+import { useEffect, useRef, useState, Suspense } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useStudentData } from "@/context/StudentContext";
@@ -17,6 +17,8 @@ function ProtectedDashboardLayoutContent({ children }: { children: React.ReactNo
   const searchParams = useSearchParams();
 
   const [checked, setChecked] = useState(false);
+  const [showFetchLoading, setShowFetchLoading] = useState(false);
+  const fetchLoadingStartedAt = useRef<number | null>(null);
   const publicRoutes = ["/", "/privacy", "/privacy/mobile", "/terms", "/aboutus"];
   const isPublicRoute = publicRoutes.includes(pathname) || pathname.startsWith("/share/");
 
@@ -44,8 +46,37 @@ function ProtectedDashboardLayoutContent({ children }: { children: React.ReactNo
     }
   }, [isAuthenticated, initialized, isLoading, isPublicRoute, pathname, searchParams, router]);
 
+  useEffect(() => {
+    if (!isAuthenticated) {
+      fetchLoadingStartedAt.current = null;
+      setShowFetchLoading(false);
+      return;
+    }
+
+    if (!checked || isLoading || !ready) return;
+
+    if (!initialized) {
+      if (fetchLoadingStartedAt.current === null) {
+        fetchLoadingStartedAt.current = Date.now();
+        setShowFetchLoading(true);
+      }
+      return;
+    }
+
+    const startedAt = fetchLoadingStartedAt.current;
+    if (startedAt === null) return;
+
+    const remaining = Math.max(0, 1600 - (Date.now() - startedAt));
+    const timer = setTimeout(() => {
+      fetchLoadingStartedAt.current = null;
+      setShowFetchLoading(false);
+    }, remaining);
+
+    return () => clearTimeout(timer);
+  }, [checked, initialized, isAuthenticated, isLoading, ready]);
+
   if (!checked || isLoading || !ready) return <SplashScreen />;
-  if (isAuthenticated && !initialized) return <FetchClient />;
+  if (isAuthenticated && (!initialized || showFetchLoading)) return <FetchClient />;
   if (isPublicRoute && !isAuthenticated) return <>{children}</>;
   
   return <DashboardLayout>{children}</DashboardLayout>;
