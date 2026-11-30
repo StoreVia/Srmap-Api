@@ -124,15 +124,15 @@ export const NotificationPanel: React.FC = () => {
     <div ref={notificationPanelRef} className="relative z-10">
       <div
         onClick={handleNotificationBarClick}
-        className="notifications-bar cursor-pointer bg-muted/80 text-foreground py-1.5 px-3 sm:px-6 flex items-center justify-between border-b border-border/40 transition-colors hover:bg-muted"
+        className="notifications-bar cursor-pointer bg-muted/80 text-foreground py-1.5 px-3 sm:px-6 flex items-start justify-between border-b border-border/40 transition-colors hover:bg-muted"
       >
-        <span className="font-medium text-xs sm:text-sm truncate min-w-0 pr-2">
+        <span className="font-medium text-xs sm:text-sm min-w-0 flex-1 pr-2 whitespace-normal break-words">
           {notifications.notifications.length > 0
             ? renderNotification(notifications.notifications[0].notification)
             : "No Notifications"}
         </span>
         <ChevronDown
-          className={`h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 transition-transform duration-200 ${
+          className={`h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 mt-0.5 transition-transform duration-200 ${
             isNotificationsOpen ? "rotate-180" : ""
           }`}
         />
@@ -151,7 +151,7 @@ export const NotificationPanel: React.FC = () => {
               notifications.notifications.slice(1).map((note, index) => (
                 <div
                   key={index}
-                  className="p-2.5 sm:p-3 border-b bg-accent border-border text-xs sm:text-sm hover:bg-accent/30 cursor-pointer"
+                  className="p-2.5 sm:p-3 border-b bg-accent border-border text-xs sm:text-sm whitespace-normal break-words hover:bg-accent/30 cursor-pointer"
                 >
                   {renderNotification(note.notification)}
                 </div>
