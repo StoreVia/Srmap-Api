@@ -13,7 +13,6 @@ const config = {
   typescript: {
     ignoreBuildErrors: isDev,
   },
-  serverExternalPackages: ["onnxruntime-node"],
 };
 
 if (isDev) {
