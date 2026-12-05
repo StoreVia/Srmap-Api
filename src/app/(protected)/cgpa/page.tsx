@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useStudentData } from "@/context/StudentContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import FetchNewDataCard from "@/components/utils/FetchNewDataCard";
 
 type Subject = {
     id: string;
@@ -53,12 +54,15 @@ type GradeKey = keyof typeof gradePoints;
 type RomanKey = keyof typeof romanMap;
 
 const CGPACalculator = () => {
-    const { profile, cgpa, subjects } = useStudentData();
+    const { profile, cgpa, examResults, subjects } = useStudentData();
 
     const currentCGPA = cgpa || "0.00";
-    const extractSemester = (str: string) => {
-        const key = str.split(" ")[0] as RomanKey;
-        return Number(romanMap[key]) || 1;
+    const parseSemesterNumber = (value: string) => {
+        const key = value.trim().split(/\s+/)[0].toUpperCase() as RomanKey;
+        const numericSemester = Number(key);
+        return Number.isInteger(numericSemester) && numericSemester > 0
+            ? numericSemester
+            : Number(romanMap[key]) || 0;
     };
 
     const contextSubjects = subjects.map((s) => ({
@@ -89,7 +93,19 @@ const CGPACalculator = () => {
         setCalculatedCGPA(currentCGPA);
     }, [isManualMode]);
 
-    const semesterNumber = extractSemester(profile?.semester || "");
+    const semesterNumber = parseSemesterNumber(profile?.semester || "") || 1;
+    const hasPreviousSemesterHistory =
+        semesterNumber === 1 ||
+        (examResults?.rows.some((row) => {
+            const credits = Number(row.credit);
+            const points = Number(row.grade_points);
+            return (
+                parseSemesterNumber(row.semester) < semesterNumber &&
+                Number.isFinite(credits) &&
+                credits > 0 &&
+                Number.isFinite(points)
+            );
+        }) ?? false);
 
     const addNewSubject = () => {
         const newId = `manual-${Date.now()}`;
@@ -111,30 +127,59 @@ const CGPACalculator = () => {
         );
     };
 
-    const calculateSGPA = () => {
-        let totalCredits = 0;
-        let totalGradePoints = 0;
-
-        localSubjects.forEach((subject: any) => {
-            if (subject.grade && subject.grade in gradePoints) {
-                const points = gradePoints[subject.grade as GradeKey];
-                totalCredits += Number(subject.credits);
-                totalGradePoints += points * Number(subject.credits);
+    const calculateSubjectTotals = () => localSubjects.reduce(
+        (totals, subject) => {
+            const credits = Number(subject.credits);
+            if (
+                subject.grade in gradePoints &&
+                Number.isFinite(credits) &&
+                credits > 0
+            ) {
+                totals.credits += credits;
+                totals.gradePoints += gradePoints[subject.grade as GradeKey] * credits;
             }
-        });
+            return totals;
+        },
+        { credits: 0, gradePoints: 0 }
+    );
 
-        return totalCredits > 0 ? (totalGradePoints / totalCredits).toFixed(2) : "0.00";
+    const calculateSGPA = () => {
+        const totals = calculateSubjectTotals();
+        return totals.credits > 0
+            ? (totals.gradePoints / totals.credits).toFixed(2)
+            : "0.00";
     };
 
-    const calculateCGPA = (sgpaValue: any) => {
-        const sgpa = parseFloat(sgpaValue);
-        const currentCGPAValue = Number(currentCGPA);
-        const n = semesterNumber;
-        if (extractSemester(profile?.semester || "") === 1) {
-            return sgpa.toFixed(2);
+    const calculateCGPA = () => {
+        const currentTotals = calculateSubjectTotals();
+        const previousTotals = (examResults?.rows || []).reduce(
+            (totals, row) => {
+                const rowSemester = parseSemesterNumber(row.semester);
+                const credits = Number(row.credit);
+                const points = Number(row.grade_points);
+                if (
+                    rowSemester < semesterNumber &&
+                    Number.isFinite(credits) &&
+                    credits > 0 &&
+                    Number.isFinite(points)
+                ) {
+                    totals.credits += credits;
+                    totals.gradePoints += credits * points;
+                }
+                return totals;
+            },
+            { credits: 0, gradePoints: 0 }
+        );
+
+        if (semesterNumber > 1 && previousTotals.credits === 0) {
+            return null;
         }
-        const newCGPA = (currentCGPAValue * (n - 1) + sgpa) / n;
-        return newCGPA.toFixed(2);
+
+        const totalCredits = previousTotals.credits + currentTotals.credits;
+        const totalGradePoints = previousTotals.gradePoints + currentTotals.gradePoints;
+        return totalCredits > 0
+            ? (totalGradePoints / totalCredits).toFixed(2)
+            : null;
     };
 
     const resetSubjects = () => {
@@ -149,16 +194,25 @@ const CGPACalculator = () => {
 
     const performCalculation = () => {
         const newSGPA = calculateSGPA();
-        if (Number(newSGPA) === 0.00) {
+        if (calculateSubjectTotals().credits === 0) {
             toast({
                 title: "Error",
-                description: "Atleast Add One Credit For One Subject!",
+                description: "Add at least one graded subject with credits.",
+                variant: "destructive",
+            });
+            return;
+        }
+        const newCGPA = calculateCGPA();
+        if (newCGPA === null) {
+            toast({
+                title: "Exam history unavailable",
+                description: "Refresh student data online to calculate CGPA using your previous semester results.",
                 variant: "destructive",
             });
             return;
         }
         setCalculatedSGPA(newSGPA);
-        setCalculatedCGPA(calculateCGPA(newSGPA));
+        setCalculatedCGPA(newCGPA);
     };
 
     return (
@@ -208,6 +262,13 @@ const CGPACalculator = () => {
                         </CardContent>
                     </Card>
                 </div>
+
+                {!hasPreviousSemesterHistory && (
+                    <FetchNewDataCard
+                        title="Previous semester results are missing"
+                        description="Fetch the latest student data to include your previous results in the CGPA calculation."
+                    />
+                )}
 
                 <Card>
                     <CardHeader>

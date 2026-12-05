@@ -1,5 +1,4 @@
 "use client";
-import axios from "axios";
 import { useState, useEffect, Suspense } from "react";
 import API from "@/lib/api/axiosClient";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -12,14 +11,14 @@ import { Button } from "@/components/ui/button";
 import { useTheme } from "@/context/ThemeContext";
 import { Textarea } from "@/components/ui/textarea";
 import WarningPopup from "@/components/ui/warningBox";
-import { useStudentData } from "@/context/StudentContext";
+import FetchNewDataCard from "@/components/utils/FetchNewDataCard";
 import ReportIssue from "@/components/page/settings/ReportIssue";
 import { useLocalStorageContext } from "@/context/LocalStorageContext";
 import { useIsMobile } from "@/hooks/utils/useMobile";
 import { handleRegNumberChange } from "@/shared/utils/functions";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Turnstile } from "@/components/utils/Turnstile";
-import { Sun, Moon, Database, Lock, User, Calendar, Clock, Hash, Expand, Shrink, ChevronDown, ChevronUp, RefreshCw, Trash2, Flag, LayoutDashboard, Fingerprint, CalendarDays, CheckSquare, Sunrise, Check, History } from "lucide-react";
+import { Sun, Moon, Database, Lock, User, Calendar, Clock, Hash, Expand, Shrink, ChevronDown, ChevronUp, Trash2, Flag, LayoutDashboard, Fingerprint, CalendarDays, CheckSquare, Sunrise, Check, History } from "lucide-react";
 
 const FIELD_META: Record<string, { label: string; icon: React.ReactNode; sensitive?: boolean }> = {
   username: { label: "Username", icon: <User className="h-3.5 w-3.5" /> },
@@ -252,13 +251,11 @@ const SettingsContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { logout, login, isLoginLoading, accounts, activeAccountId, switchAccount } = useAuth();
-  const { initiateSession } = useStudentData();
   const { theme, setTheme } = useTheme();
   const { settings, updateSettings, removeAccount } = useLocalStorageContext();
 
   const [showReportModal, setShowReportModal] = useState(false);
   const [initialReportType, setInitialReportType] = useState("Bug");
-  const [loadingFetch, setLoadingFetch] = useState(false);
   const [loadingDelete, setLoadingDelete] = useState(false);
   const [warningBox, setWarningBox] = useState<{
     open: boolean; title: string; description: string; warning: string; onConfirm: () => void;
@@ -306,22 +303,6 @@ const SettingsContent = () => {
       fetchDatabaseData();
     }
   }, [searchParams]);
-
-  const handleFetchData = async () => {
-    setLoadingFetch(true);
-    try {
-      await initiateSession();
-      setTimeout(() => router.push("/attendance"), 1000);
-    } catch (err) {
-      if (axios.isAxiosError(err)) {
-        toast.error(err.response?.data?.message || "Error Fetching Data!");
-      } else {
-        toast.error("Unexpected Error!");
-      }
-    } finally {
-      setLoadingFetch(false);
-    }
-  };
 
   const handleDelete = async (reason: string) => {
     setLoadingDelete(true);
@@ -702,27 +683,10 @@ const SettingsContent = () => {
         {/* Row 2: Data Control & Other */}
         <div className="grid gap-5 md:grid-cols-2 md:items-start">
           <SettingsCard label="Data Control">
-            <ActionRow
-              icon={
-                <RefreshCw
-                  className={`h-4 w-4 ${loadingFetch ? "animate-spin" : ""}`}
-                />
-              }
-              label="Fetch New Data"
-              sub="Manually sync your latest attendance"
-              loading={loadingFetch}
-              loadingLabel="Fetching..."
-              disabled={loadingFetch}
-              onClick={() =>
-                setWarningBox({
-                  open: true,
-                  title: "Fetch New Data",
-                  description:
-                    "Srmapi automatically fetches your data when you login after 1 AM.",
-                  warning: "Do you want to still continue?",
-                  onConfirm: handleFetchData,
-                })
-              }
+            <FetchNewDataCard
+              compact
+              description="Manually sync your latest attendance"
+              onFetched={() => setTimeout(() => router.push("/attendance"), 1000)}
             />
             <ActionRow
               icon={<Database className="h-4 w-4" />}

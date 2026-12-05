@@ -9,23 +9,13 @@ import { useIsMobile } from "@/hooks/utils/useMobile";
 import { useSessionValidator } from "@/hooks/auth/useSessionValidator";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AlertCircle, RefreshCw, Trophy } from "lucide-react";
-
-interface LedgerRow {
-  semester: string;
-  month_year: string;
-  subject_code: string;
-  subject_description: string;
-  credit: string;
-  grade: string;
-  grade_points: string;
-  result: string;
-  attempt: string;
-}
+import { ExamResultRow } from "@/types/context/studentContext";
+import { useStudentData } from "@/context/StudentContext";
 
 interface LedgerPayload {
   last_fetched: string;
   cgpa: string;
-  rows: LedgerRow[];
+  rows: ExamResultRow[];
 }
 
 interface LedgerResponse {
@@ -37,11 +27,12 @@ interface LedgerResponse {
 const SemesterResultsPage: React.FC = () => {
   const { toast } = useToast();
   const { sessionValid, sessionId } = useSessionValidator();
+  const { examResults } = useStudentData();
   const isMobile = useIsMobile();
 
-  const [rows, setRows] = useState<LedgerRow[]>([]);
-  const [cgpa, setCgpa] = useState("");
-  const [lastFetched, setLastFetched] = useState("");
+  const [rows, setRows] = useState<ExamResultRow[]>(examResults?.rows || []);
+  const [cgpa, setCgpa] = useState(examResults?.cgpa || "");
+  const [lastFetched, setLastFetched] = useState(examResults?.last_fetched || "");
   const [selectedSemester, setSelectedSemester] = useState<string>("all");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -56,14 +47,17 @@ const SemesterResultsPage: React.FC = () => {
     return rows.filter((row) => row.semester === selectedSemester);
   }, [rows, selectedSemester]);
 
-  const calculatedCgpa = useMemo(() => {
-    const validRows = filteredRows.filter((row) => {
+  const cumulativeRows = useMemo(() => {
+    if (selectedSemester === "all") return rows;
+    return rows.filter((row) => Number(row.semester) <= Number(selectedSemester));
+  }, [rows, selectedSemester]);
+
+  const calculateAverage = (sourceRows: ExamResultRow[]) => {
+    const validRows = sourceRows.filter((row) => {
       const credit = Number(row.credit);
       const gradePoints = Number(row.grade_points);
-      return !Number.isNaN(credit) && !Number.isNaN(gradePoints) && credit > 0;
+      return Number.isFinite(credit) && Number.isFinite(gradePoints) && credit > 0;
     });
-
-    if (validRows.length === 0) return "";
 
     const totalCredits = validRows.reduce((sum, row) => sum + Number(row.credit), 0);
     if (totalCredits <= 0) return "";
@@ -74,7 +68,17 @@ const SemesterResultsPage: React.FC = () => {
     );
 
     return (totalWeightedPoints / totalCredits).toFixed(2);
-  }, [filteredRows]);
+  };
+
+  const calculatedSgpa = useMemo(() => calculateAverage(filteredRows), [filteredRows]);
+  const calculatedCgpa = useMemo(() => calculateAverage(cumulativeRows), [cumulativeRows]);
+
+  useEffect(() => {
+    if (!examResults) return;
+    setRows(examResults.rows);
+    setCgpa(examResults.cgpa);
+    setLastFetched(examResults.last_fetched);
+  }, [examResults]);
 
   const fetchSemesterResults = async () => {
     if (!sessionValid) return;
@@ -101,8 +105,6 @@ const SemesterResultsPage: React.FC = () => {
     } catch (err: any) {
       const msg = err?.response?.data?.message || err.message || "Failed to fetch semester results";
       setError(msg);
-      setRows([]);
-      setCgpa("");
       toast({ title: "Error", description: msg, variant: "destructive" });
     } finally {
       setIsLoading(false);
@@ -127,7 +129,7 @@ const SemesterResultsPage: React.FC = () => {
         )}
       </div>
 
-      {!sessionValid && (
+      {!sessionValid && rows.length === 0 && (
         <Card>
           <CardHeader>
             <CardTitle>Session Required</CardTitle>
@@ -148,7 +150,7 @@ const SemesterResultsPage: React.FC = () => {
         </Card>
       )}
 
-      {sessionValid && !isLoading && !error && (
+      {((sessionValid && !isLoading && !error) || rows.length > 0) && (
         <Card>
           <CardContent className="space-y-4 mt-4">
             <div className="flex flex-wrap gap-2">
@@ -171,11 +173,19 @@ const SemesterResultsPage: React.FC = () => {
               ))}
             </div>
 
-            <div className="rounded-lg border bg-muted/10 p-3 flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">
-                {selectedSemester === "all" ? "Calculated CGPA" : `Calculated Semester ${selectedSemester} CGPA`}
-              </span>
-              <span className="text-xl font-bold text-primary">{calculatedCgpa || "-"}</span>
+            <div className={`grid gap-3 ${selectedSemester === "all" ? "" : "sm:grid-cols-2"}`}>
+              {selectedSemester !== "all" && (
+                <div className="rounded-lg border bg-muted/10 p-3 flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">
+                    Calculated Semester {selectedSemester} SGPA
+                  </span>
+                  <span className="text-xl font-bold text-primary">{calculatedSgpa || "-"}</span>
+                </div>
+              )}
+              <div className="rounded-lg border bg-muted/10 p-3 flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Calculated CGPA</span>
+                <span className="text-xl font-bold text-primary">{calculatedCgpa || "-"}</span>
+              </div>
             </div>
 
             {selectedSemester === "all" && cgpa && (

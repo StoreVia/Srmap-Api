@@ -1,6 +1,8 @@
 import * as cheerio from "cheerio";
 import { createClient } from "@/server/utils/functions";
 import { getFacultyCabin } from "@/server/faculty/faculty";
+import { ExamResults } from "@/types/context/studentContext";
+import { parseExamLedger } from "@/server/srmapi/exams/parseExamLedger";
 
 interface AttendanceRecord {
   subject_code: string;
@@ -56,6 +58,7 @@ export interface WebsiteData {
   subjects: SubjectDetail[];
   profile: ProfileData;
   cgpa: CGPAData;
+  examResults: ExamResults;
   name?: string;
   id?: string;
 }
@@ -86,16 +89,15 @@ async function fetchFromWebsite(sessionId: string): Promise<WebsiteData | null> 
     const $timetable = cheerio.load(resTimetable.data);
     const $subjects = cheerio.load(resSubjects.data);
     const $profile = cheerio.load(resProfile.data);
-    const $cgpa = cheerio.load(resCgpa.data);
+    const examResults = parseExamLedger(resCgpa.data as string);
 
     const attendance: AttendanceRecord[] = [];
     const timetable: TimetableDay[] = [];
     const subjectDetails: SubjectDetail[] = [];
     const profile: ProfileData = {};
 
-    const cgpaDiv = $cgpa("div[style*='float: right'][style*='font-size']");
     const cgpa: CGPAData = {
-      cgpa: cgpaDiv.length ? cgpaDiv.text().split(":")[1]?.trim() || "0" : "0"
+      cgpa: examResults.cgpa || "0"
     };
 
     $attendance("table#tblSubjectWiseAttendance tr").each((_, row) => {
@@ -227,7 +229,8 @@ async function fetchFromWebsite(sessionId: string): Promise<WebsiteData | null> 
       timetable,
       subjects: subjectDetails,
       profile,
-      cgpa
+      cgpa,
+      examResults
     };
   } catch (error: any) {
     if (

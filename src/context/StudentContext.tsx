@@ -5,7 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import API from "@/lib/api/axiosClient";
 import { extractErrorMessage, isSessionValid, needsRefresh } from "@/shared/utils/functions";
 import React, { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { Profile, CGPA, Subject, Attendance, TimetableEntry, StudentDataContextType } from "@/types/context/studentContext";
+import { Profile, CGPA, ExamResults, Subject, Attendance, TimetableEntry, StudentDataContextType } from "@/types/context/studentContext";
 import { useLocalStorageContext } from "@/context/LocalStorageContext";
 
 const StudentDataContext = createContext<StudentDataContextType | undefined>(undefined);
@@ -15,6 +15,7 @@ export const StudentDataProvider = ({ children }: { children: ReactNode }) => {
 
   const [profile, setProfile] = useState<Profile | null>(null);
   const [cgpa, setCgpa] = useState<CGPA | null>(null);
+  const [examResults, setExamResults] = useState<ExamResults | null>(null);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [attendance, setAttendance] = useState<Attendance[]>([]);
   const [timetable, setTimetable] = useState<TimetableEntry[]>([]);
@@ -30,6 +31,7 @@ export const StudentDataProvider = ({ children }: { children: ReactNode }) => {
     const parsed = typeof data === "string" ? JSON.parse(data) : data;
     setProfile(parsed.profile || null);
     setCgpa(parsed.cgpa?.cgpa || null);
+    setExamResults(parsed.examResults || null);
     setSubjects(parsed.subjects || []);
     setAttendance(parsed.attendance || []);
     setTimetable(parsed.timetable || []);
@@ -150,6 +152,7 @@ export const StudentDataProvider = ({ children }: { children: ReactNode }) => {
       value={{
         profile,
         cgpa,
+        examResults,
         subjects,
         attendance,
         timetable,

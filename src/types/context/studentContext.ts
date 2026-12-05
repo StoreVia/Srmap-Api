@@ -14,6 +14,24 @@ export interface CGPA {
   cgpa: string;
 }
 
+export interface ExamResultRow {
+  semester: string;
+  month_year: string;
+  subject_code: string;
+  subject_description: string;
+  credit: string;
+  grade: string;
+  grade_points: string;
+  result: string;
+  attempt: string;
+}
+
+export interface ExamResults {
+  last_fetched: string;
+  cgpa: string;
+  rows: ExamResultRow[];
+}
+
 export interface Subject {
   name: string;
   code: string;
@@ -48,6 +66,7 @@ export interface TimetableEntry {
 export interface StudentDataContextType {
   profile: Profile | null;
   cgpa: CGPA | null;
+  examResults: ExamResults | null;
   subjects: Subject[];
   attendance: Attendance[];
   timetable: TimetableEntry[];
