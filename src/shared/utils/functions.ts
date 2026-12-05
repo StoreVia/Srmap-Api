@@ -12,6 +12,12 @@ export function getFullDateAndTime(): string {
     return nowIST.toFormat("dd-MMMM-yyyy, hh:mm:ss a");
 };
 
+export function roundToTwoDecimals(value: number): string {
+    if (!Number.isFinite(value)) return "0.00";
+    const rounded = Math.round((value + Number.EPSILON) * 100) / 100;
+    return rounded.toFixed(2);
+};
+
 export function needsRefresh(lastUpdate: string) {
     const nowIST = DateTime.now().setZone("Asia/Kolkata");
     const refreshThreshold =

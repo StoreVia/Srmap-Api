@@ -8,6 +8,7 @@ import { useStudentData } from "@/context/StudentContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import FetchNewDataCard from "@/components/utils/FetchNewDataCard";
+import { roundToTwoDecimals } from "@/shared/utils/functions";
 
 type Subject = {
     id: string;
@@ -146,7 +147,7 @@ const CGPACalculator = () => {
     const calculateSGPA = () => {
         const totals = calculateSubjectTotals();
         return totals.credits > 0
-            ? (totals.gradePoints / totals.credits).toFixed(2)
+            ? roundToTwoDecimals(totals.gradePoints / totals.credits)
             : "0.00";
     };
 
@@ -178,7 +179,7 @@ const CGPACalculator = () => {
         const totalCredits = previousTotals.credits + currentTotals.credits;
         const totalGradePoints = previousTotals.gradePoints + currentTotals.gradePoints;
         return totalCredits > 0
-            ? (totalGradePoints / totalCredits).toFixed(2)
+            ? roundToTwoDecimals(totalGradePoints / totalCredits)
             : null;
     };
 

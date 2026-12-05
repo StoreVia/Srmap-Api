@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { AlertCircle, RefreshCw, Trophy } from "lucide-react";
 import { ExamResultRow } from "@/types/context/studentContext";
 import { useStudentData } from "@/context/StudentContext";
+import { roundToTwoDecimals } from "@/shared/utils/functions";
 
 interface LedgerPayload {
   last_fetched: string;
@@ -65,7 +66,7 @@ const SemesterResultsPage: React.FC = () => {
       0
     );
 
-    return (totalWeightedPoints / totalCredits).toFixed(2);
+    return roundToTwoDecimals(totalWeightedPoints / totalCredits);
   };
 
   const calculatedSgpa = useMemo(() => calculateAverage(filteredRows), [filteredRows]);

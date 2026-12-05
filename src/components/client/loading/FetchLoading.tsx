@@ -26,10 +26,10 @@ export default function LoadingPage() {
     >
       <div className="text-center">
         <div className="mb-6 flex justify-center">
-          <svg className="loading-flow h-auto w-full max-w-[960px]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-label="Request flowing from Tomcat through SRMAPI to the user">
+          <svg className={`loading-flow h-auto w-full max-w-[960px] ${theme === "dark" ? "dark-theme" : ""}`} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-label="Request flowing from Tomcat through SRMAPI to the user">
   <style>{`
     .loading-flow { --c:#404040; }
-    @media (prefers-color-scheme: dark) { .loading-flow { --c:#e8e8e8; } }
+    .loading-flow.dark-theme { --c:#e8e8e8; }
     .loading-flow .ring { fill:none; stroke:var(--c); stroke-opacity:.18; stroke-width:2; }
     .loading-flow .link { stroke:var(--c); stroke-width:3; stroke-linecap:round; stroke-dasharray:2 12; opacity:.55;
             animation: loadingFlow .25s linear infinite; }

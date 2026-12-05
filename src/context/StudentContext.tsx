@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import { toast } from "@/hooks/utils/useToast";
 import { useAuth } from "@/context/AuthContext";
 import API from "@/lib/api/axiosClient";
-import { extractErrorMessage, isSessionValid, needsRefresh } from "@/shared/utils/functions";
+import { extractErrorMessage, isSessionValid, needsRefresh, roundToTwoDecimals } from "@/shared/utils/functions";
 import React, { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { Profile, CGPA, ExamResults, ExamResultRow, Subject, Attendance, TimetableEntry, StudentDataContextType } from "@/types/context/studentContext";
 import { useLocalStorageContext } from "@/context/LocalStorageContext";
@@ -45,7 +45,7 @@ export const StudentDataProvider = ({ children }: { children: ReactNode }) => {
     setProfile(parsed.profile || null);
     setCgpa(
       cgpaTotals.credits > 0
-        ? { cgpa: (cgpaTotals.gradePoints / cgpaTotals.credits).toFixed(2) }
+        ? { cgpa: roundToTwoDecimals(cgpaTotals.gradePoints / cgpaTotals.credits) }
         : null
     );
     setExamResults(examResults);
