@@ -15,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const featureRoutes = [
     { path: "attendance", priority: 0.9, changeFrequency: "daily" as const },
-    { path: "cgpa", priority: 0.9, changeFrequency: "weekly" as const },
+    { path: "cgpa-calculator", priority: 0.9, changeFrequency: "weekly" as const },
     { path: "timetable", priority: 0.9, changeFrequency: "weekly" as const },
     { path: "exams", priority: 0.9, changeFrequency: "weekly" as const },
     { path: "exams/internals", priority: 0.8, changeFrequency: "weekly" as const },

@@ -99,7 +99,7 @@ const sitelinksJsonLd = [
         position: 1,
         name: "CGPA Calculator",
         description: "Calculate SGPA and CGPA for SRM AP courses easily.",
-        url: "https://srmapi.mrpan.in/cgpa",
+        url: "https://srmapi.mrpan.in/cgpa-calculator",
       },
       {
         "@type": "SiteNavigationElement",

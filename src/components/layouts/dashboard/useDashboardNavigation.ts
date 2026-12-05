@@ -30,7 +30,7 @@ export function useDashboardNavigation() {
           { title: "Semester Results", path: "/exams/semester-results" },
         ],
       },
-      { title: "CGPA Calculator", shortTitle: "CGPA", path: "/cgpa", icon: Calculator },
+      { title: "CGPA Calculator", shortTitle: "CGPA", path: "/cgpa-calculator", icon: Calculator },
       { title: "Academic Calender", shortTitle: "Calendar", path: "/calender", icon: CalendarDays },
       { title: "Secure Share", shortTitle: "Share", path: "/share", icon: Share2 },
       { title: "Subjects", shortTitle: "Subjects", path: "/subjects", icon: Library },
