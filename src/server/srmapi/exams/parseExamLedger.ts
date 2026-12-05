@@ -23,17 +23,8 @@ export function parseExamLedger(html: string): ExamResults {
     });
   });
 
-  let cgpa = "";
-  $("div").each((_, div) => {
-    const text = $(div).text().replace(/\s+/g, " ").trim();
-    if (!/CGPA\s*:/i.test(text)) return;
-    const match = text.match(/CGPA\s*:\s*([0-9.]+)/i);
-    if (match?.[1]) cgpa = match[1];
-  });
-
   return {
     last_fetched: getFullDateAndTime(),
-    cgpa,
     rows,
   };
 }

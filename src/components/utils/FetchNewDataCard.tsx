@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { Loader2, RefreshCw } from "lucide-react";
 import { useStudentData } from "@/context/StudentContext";
 import { Button } from "@/components/ui/button";
 import WarningPopup from "@/components/ui/warningBox";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface FetchNewDataCardProps {
   compact?: boolean;
+  confirmBeforeFetch?: boolean;
   title?: string;
   description?: string;
   onFetched?: () => void;
@@ -16,6 +18,7 @@ interface FetchNewDataCardProps {
 
 export default function FetchNewDataCard({
   compact = false,
+  confirmBeforeFetch = false,
   title = "Fetch New Data",
   description = "Manually sync your latest student data",
   onFetched,
@@ -38,7 +41,7 @@ export default function FetchNewDataCard({
 
   return (
     <>
-      {confirmOpen && (
+      {confirmBeforeFetch && confirmOpen && (
         <WarningPopup
           title="Fetch New Data"
           description="Srmapi automatically fetches your data when you login after 1 AM."
@@ -51,7 +54,7 @@ export default function FetchNewDataCard({
       )}
       {compact ? (
         <button
-          onClick={() => setConfirmOpen(true)}
+          onClick={() => confirmBeforeFetch ? setConfirmOpen(true) : fetchNewData()}
           disabled={isLoading}
           className="w-full flex items-center gap-3 px-4 py-3 transition-colors text-left disabled:opacity-50 disabled:cursor-not-allowed hover:bg-muted/50"
         >
@@ -72,10 +75,26 @@ export default function FetchNewDataCard({
             <CardDescription>{description}</CardDescription>
           </CardHeader>
           <CardContent>
-            <Button onClick={() => setConfirmOpen(true)} disabled={isLoading}>
-              <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
-              {isLoading ? "Fetching..." : "Fetch New Data"}
-            </Button>
+            <div className="flex flex-col items-center justify-center space-y-4 py-8">
+              <Button
+                onClick={() => confirmBeforeFetch ? setConfirmOpen(true) : fetchNewData()}
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Fetching
+                  </>
+                ) : (
+                  "Fetch New Data"
+                )}
+              </Button>
+              <Alert>
+                <AlertDescription className="text-red-500 animate-bounce">
+                  Click above to fetch your latest student data and calculate CGPA.
+                </AlertDescription>
+              </Alert>
+            </div>
           </CardContent>
         </Card>
       )}

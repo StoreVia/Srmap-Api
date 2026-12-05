@@ -56,7 +56,7 @@ type RomanKey = keyof typeof romanMap;
 const CGPACalculator = () => {
     const { profile, cgpa, examResults, subjects } = useStudentData();
 
-    const currentCGPA = cgpa || "0.00";
+    const currentCGPA = cgpa?.cgpa || "0.00";
     const parseSemesterNumber = (value: string) => {
         const key = value.trim().split(/\s+/)[0].toUpperCase() as RomanKey;
         const numericSemester = Number(key);
@@ -215,6 +215,17 @@ const CGPACalculator = () => {
         setCalculatedCGPA(newCGPA);
     };
 
+    if (!hasPreviousSemesterHistory) {
+        return (
+            <div className="space-y-6">
+                <FetchNewDataCard
+                    title="Previous semester results are missing"
+                    description="Fetch the latest student data to include your previous results in the CGPA calculation."
+                />
+            </div>
+        );
+    }
+
     return (
         <div>
             <div className="space-y-6">
@@ -256,19 +267,12 @@ const CGPACalculator = () => {
                                 </div>
                                 <div>
                                     <h3 className="text-sm font-medium text-muted-foreground">Current CGPA</h3>
-                                    <p className="text-xl font-bold">{Number(currentCGPA)}</p>
+                                    <p className="text-xl font-bold">{currentCGPA}</p>
                                 </div>
                             </div>
                         </CardContent>
                     </Card>
                 </div>
-
-                {!hasPreviousSemesterHistory && (
-                    <FetchNewDataCard
-                        title="Previous semester results are missing"
-                        description="Fetch the latest student data to include your previous results in the CGPA calculation."
-                    />
-                )}
 
                 <Card>
                     <CardHeader>
@@ -384,7 +388,7 @@ const CGPACalculator = () => {
                                 <div className="text-sm text-muted-foreground">Current SGPA</div>
                             </div>
                             <div className="text-center">
-                                <div className="text-2xl font-bold text-green-600">{Number(calculatedCGPA)}</div>
+                                <div className="text-2xl font-bold text-green-600">{calculatedCGPA}</div>
                                 <div className="text-sm text-muted-foreground">New CGPA</div>
                             </div>
                             <div className="text-center">

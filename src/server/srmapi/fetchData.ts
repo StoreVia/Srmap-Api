@@ -48,16 +48,11 @@ interface ProfileData {
   picture?: string;
 }
 
-interface CGPAData {
-  cgpa: string;
-}
-
 export interface WebsiteData {
   attendance: AttendanceRecord[];
   timetable: TimetableDay[];
   subjects: SubjectDetail[];
   profile: ProfileData;
-  cgpa: CGPAData;
   examResults: ExamResults;
   name?: string;
   id?: string;
@@ -95,10 +90,6 @@ async function fetchFromWebsite(sessionId: string): Promise<WebsiteData | null> 
     const timetable: TimetableDay[] = [];
     const subjectDetails: SubjectDetail[] = [];
     const profile: ProfileData = {};
-
-    const cgpa: CGPAData = {
-      cgpa: examResults.cgpa || "0"
-    };
 
     $attendance("table#tblSubjectWiseAttendance tr").each((_, row) => {
       const td = $attendance(row).find("td");
@@ -229,7 +220,6 @@ async function fetchFromWebsite(sessionId: string): Promise<WebsiteData | null> 
       timetable,
       subjects: subjectDetails,
       profile,
-      cgpa,
       examResults
     };
   } catch (error: any) {

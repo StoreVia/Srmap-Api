@@ -14,7 +14,6 @@ import { useStudentData } from "@/context/StudentContext";
 
 interface LedgerPayload {
   last_fetched: string;
-  cgpa: string;
   rows: ExamResultRow[];
 }
 
@@ -31,7 +30,6 @@ const SemesterResultsPage: React.FC = () => {
   const isMobile = useIsMobile();
 
   const [rows, setRows] = useState<ExamResultRow[]>(examResults?.rows || []);
-  const [cgpa, setCgpa] = useState(examResults?.cgpa || "");
   const [lastFetched, setLastFetched] = useState(examResults?.last_fetched || "");
   const [selectedSemester, setSelectedSemester] = useState<string>("all");
   const [isLoading, setIsLoading] = useState(false);
@@ -76,7 +74,6 @@ const SemesterResultsPage: React.FC = () => {
   useEffect(() => {
     if (!examResults) return;
     setRows(examResults.rows);
-    setCgpa(examResults.cgpa);
     setLastFetched(examResults.last_fetched);
   }, [examResults]);
 
@@ -96,7 +93,6 @@ const SemesterResultsPage: React.FC = () => {
       const nextSemesters = Array.from(new Set(nextRows.map((r) => r.semester).filter(Boolean)));
 
       setRows(nextRows);
-      setCgpa(payload?.cgpa || "");
       setLastFetched(payload?.last_fetched || "");
 
       if (selectedSemester !== "all" && !nextSemesters.includes(selectedSemester)) {
@@ -187,12 +183,6 @@ const SemesterResultsPage: React.FC = () => {
                 <span className="text-xl font-bold text-primary">{calculatedCgpa || "-"}</span>
               </div>
             </div>
-
-            {selectedSemester === "all" && cgpa && (
-              <p className="text-xs text-muted-foreground">
-                Official portal CGPA: <b>{cgpa}</b>
-              </p>
-            )}
 
             {rows.length === 0 ? (
               <div className="text-sm text-muted-foreground">

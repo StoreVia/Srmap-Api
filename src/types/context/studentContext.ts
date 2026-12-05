@@ -28,7 +28,6 @@ export interface ExamResultRow {
 
 export interface ExamResults {
   last_fetched: string;
-  cgpa: string;
   rows: ExamResultRow[];
 }
 

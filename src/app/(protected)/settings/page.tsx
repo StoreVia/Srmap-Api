@@ -685,6 +685,7 @@ const SettingsContent = () => {
           <SettingsCard label="Data Control">
             <FetchNewDataCard
               compact
+              confirmBeforeFetch
               description="Manually sync your latest attendance"
               onFetched={() => setTimeout(() => router.push("/attendance"), 1000)}
             />

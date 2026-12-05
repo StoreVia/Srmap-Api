@@ -5,7 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import API from "@/lib/api/axiosClient";
 import { extractErrorMessage, isSessionValid, needsRefresh } from "@/shared/utils/functions";
 import React, { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { Profile, CGPA, ExamResults, Subject, Attendance, TimetableEntry, StudentDataContextType } from "@/types/context/studentContext";
+import { Profile, CGPA, ExamResults, ExamResultRow, Subject, Attendance, TimetableEntry, StudentDataContextType } from "@/types/context/studentContext";
 import { useLocalStorageContext } from "@/context/LocalStorageContext";
 
 const StudentDataContext = createContext<StudentDataContextType | undefined>(undefined);
@@ -29,9 +29,26 @@ export const StudentDataProvider = ({ children }: { children: ReactNode }) => {
   const loadDataToState = async (data: any) => {
     if (!data) return;
     const parsed = typeof data === "string" ? JSON.parse(data) : data;
+    const examResults: ExamResults | null = parsed.examResults || null;
+    const cgpaTotals = (examResults?.rows || []).reduce(
+      (totals: { credits: number; gradePoints: number }, row: ExamResultRow) => {
+        const credits = Number(row.credit);
+        const points = Number(row.grade_points);
+        if (Number.isFinite(credits) && credits > 0 && Number.isFinite(points)) {
+          totals.credits += credits;
+          totals.gradePoints += credits * points;
+        }
+        return totals;
+      },
+      { credits: 0, gradePoints: 0 }
+    );
     setProfile(parsed.profile || null);
-    setCgpa(parsed.cgpa?.cgpa || null);
-    setExamResults(parsed.examResults || null);
+    setCgpa(
+      cgpaTotals.credits > 0
+        ? { cgpa: (cgpaTotals.gradePoints / cgpaTotals.credits).toFixed(2) }
+        : null
+    );
+    setExamResults(examResults);
     setSubjects(parsed.subjects || []);
     setAttendance(parsed.attendance || []);
     setTimetable(parsed.timetable || []);
