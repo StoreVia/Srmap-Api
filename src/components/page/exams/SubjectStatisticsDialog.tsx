@@ -1,4 +1,5 @@
 import { BarChart3 } from "lucide-react";
+import { StatCard, SubCard } from "@/components/ui/sub-card";
 import type { MySubjectMarks, SubjectStatistics } from "@/types/internals";
 import {
   Dialog,
@@ -36,30 +37,17 @@ export function SubjectStatisticsDialog({ subject, mine, onClose }: SubjectStati
         </DialogHeader>
 
         {mine?.obtained != null && (
-          <div className="rounded-lg border border-primary/50 bg-primary/5 p-3">
-            <p className="text-xs text-muted-foreground">Your marks</p>
-            <p className="mt-1 font-semibold">
-              {formatMark(mine.obtained)} / {formatMark(mine.max)}
-            </p>
-          </div>
+          <StatCard highlight label="Your marks" value={`${formatMark(mine.obtained)} / ${formatMark(mine.max)}`} />
         )}
 
         {subject.complete ? (
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-lg border border-foreground/15 p-3">
-              <p className="text-xs text-muted-foreground">Overall average</p>
-              <p className="mt-1 font-semibold">
-                {formatMark(subject.average)} / {formatMark(subject.averageMax)}
-              </p>
-            </div>
-            <div className="rounded-lg border border-foreground/15 p-3">
-              <p className="text-xs text-muted-foreground">Highest in this group</p>
-              <p className="mt-1 font-semibold">{formatMark(subject.highest)}</p>
-            </div>
-            <div className="rounded-lg border border-foreground/15 p-3">
-              <p className="text-xs text-muted-foreground">Lowest in this group</p>
-              <p className="mt-1 font-semibold">{formatMark(subject.lowest)}</p>
-            </div>
+            <StatCard
+              label="Overall average"
+              value={`${formatMark(subject.average)} / ${formatMark(subject.averageMax)}`}
+            />
+            <StatCard label="Highest in this group" value={formatMark(subject.highest)} />
+            <StatCard label="Lowest in this group" value={formatMark(subject.lowest)} />
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">
@@ -75,9 +63,9 @@ export function SubjectStatisticsDialog({ subject, mine, onClose }: SubjectStati
                 (item) => item.name.trim().toUpperCase() === component.name.trim().toUpperCase(),
               );
               return (
-                <div
+                <SubCard
                   key={component.name}
-                  className="flex flex-col gap-2 rounded-lg border border-foreground/15 bg-muted/20 p-3 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div>
                     <p className="text-sm font-medium">{component.name}</p>
@@ -104,7 +92,7 @@ export function SubjectStatisticsDialog({ subject, mine, onClose }: SubjectStati
                       <span className="whitespace-nowrap">Low {formatMark(component.lowest)}</span>
                     </p>
                   </div>
-                </div>
+                </SubCard>
               );
             })}
           </div>
