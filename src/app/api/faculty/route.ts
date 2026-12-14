@@ -1,19 +1,17 @@
+import { formatFacultyName } from "@/shared/utils/faculty";
 import { NextRequest, NextResponse } from "next/server";
-import { ObjectId } from "mongodb";
+import { withCommentCounts } from "@/server/faculty/comments";
 import { requireAuthResponse, errorResponse } from "@/server/utils/functions";
 import { useSecondaryMongo } from "@/lib/database/useMongo";
 import { matchFacultyProfiles } from "@/server/faculty/timetableService";
 
 export async function GET(req: NextRequest) {
-  const auth = await requireAuthResponse(req);
-  if (auth instanceof NextResponse) return auth;
-
   const url = new URL(req.url);
   const type = url.searchParams.get("type") === "staff" ? "staff" : "faculty";
   const search = (url.searchParams.get("search") || "").trim();
   const slug = (url.searchParams.get("slug") || "").trim();
   const sort = url.searchParams.get("sort") || "default";
-  const page = Math.max(1, parseInt(url.searchParams.get("page") || "1", 10));
+  const page = Math.max(1, parseInt(url.searchParams.get("page") || "1", 10) || 1);
   const PAGE_SIZE = 20;
   const skip = (page - 1) * PAGE_SIZE;
 
@@ -101,27 +99,22 @@ export async function GET(req: NextRequest) {
     const items = await collection.aggregate(pipeline).toArray();
     const hasMore = items.length > PAGE_SIZE;
     const rawResultItems = hasMore ? items.slice(0, PAGE_SIZE) : items;
-    const resultItems = rawResultItems.map((item: any) => {
-      let name = item.name || "";
-      const half = name.length / 2;
-      if (name.length % 2 === 0 && name.slice(0, half) === name.slice(half)) {
-        name = name.slice(0, half);
-      }
-      name = name.replace(/^(Prof\.|Dr\.)([^\s])/i, "$1 $2");
+    const resultItems = rawResultItems.map(item => {
+      const name = formatFacultyName(item.name);
       return { ...item, _id: item._id?.toString() || item.slug, name };
     });
 
     return NextResponse.json({
       success: true,
       data: {
-        items: resultItems,
+        items: type === "faculty" ? await withCommentCounts(resultItems) : resultItems,
         hasMore,
         nextPage: hasMore ? page + 1 : null,
         page
       }
     });
-  } catch (err: any) {
-    return errorResponse(err.message || "Failed to load directory", {}, 500);
+  } catch {
+    return errorResponse("Failed to load directory", {}, 500);
   }
 }
 
@@ -133,7 +126,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const facultyNames = Array.isArray(body?.facultyNames) ? body.facultyNames : [];
     const results = await matchFacultyProfiles(facultyNames);
-    return NextResponse.json({ success: true, data: results });
+    return NextResponse.json({ success: true, data: await withCommentCounts(results) });
   } catch (err: any) {
     return errorResponse(err.message || "Failed to match assigned faculty", {}, 500);
   }

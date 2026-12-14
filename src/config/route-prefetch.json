@@ -5,6 +5,7 @@
   "/markattendance": true,
   "/exams": true,
   "/exams/internals": true,
+  "/internals-comparison": true,
   "/exams/past-internals": true,
   "/exams/semester-results": true,
   "/resources": true,

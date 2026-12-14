@@ -2,12 +2,12 @@ import { jwtDecode } from "jwt-decode";
 import { toast } from "@/hooks/utils/useToast";
 import { useCallback, useState, useEffect } from "react";
 import { isValidRegNumber } from "@/validators/auth/login";
-import { useLocalStorageContext } from "@/context/LocalStorageContext";
+import { MAX_ACCOUNTS, useLocalStorageContext } from "@/context/LocalStorageContext";
 import { extractErrorMessage } from "@/shared/utils/functions";
 import API, { setLogoutHandler } from "@/lib/api/axiosClient";
 
 export const useAuthActions = () => {
-    const { profile, upsertAccount, setActiveAccount, removeAccount } = useLocalStorageContext();
+    const { profile, upsertAccount, setActiveAccount, removeAccount, resetProfile } = useLocalStorageContext();
 
     const [isLoading, setIsLoading] = useState(true);
     const [isLoginLoading, setIsLoginLoading] = useState(false);
@@ -17,8 +17,8 @@ export const useAuthActions = () => {
     const login = useCallback(async (username: string, password: string, wantCachedData?: boolean, turnstileToken?: string) => {
         const normalizedUsername = username.toUpperCase();
         const exists = profile.accounts?.some((a: any) => a.id === normalizedUsername);
-        if (!exists && (profile.accounts?.length || 0) >= 5) {
-            toast({ title: "Limit reached", description: "You can add up to 5 accounts only.", variant: "destructive" });
+        if (!exists && (profile.accounts?.length || 0) >= MAX_ACCOUNTS) {
+            toast({ title: "Limit reached", description: `You can save up to ${MAX_ACCOUNTS} accounts.`, variant: "destructive" });
             return { success: false, error: "Limit reached" };
         }
         const [isValid, errorMessage] = isValidRegNumber(username);
@@ -76,14 +76,19 @@ export const useAuthActions = () => {
         }
     }, [setIsAuthenticated, setIsLoginLoading, profile.accounts]);
 
-    const logout = useCallback((message?: string) => {
+    const logout = useCallback(() => {
         const activeId = profile.activeAccountId;
-        if (activeId) {
-            removeAccount(activeId);
-        }
+        if (activeId) removeAccount(activeId);
+        else resetProfile();
+        setIsAuthenticated(Boolean(activeId && profile.accounts.length > 1));
+        setIsAdmin(false);
+    }, [profile.activeAccountId, profile.accounts, removeAccount, resetProfile]);
+
+    const logoutAll = useCallback(() => {
+        resetProfile();
         setIsAuthenticated(false);
         setIsAdmin(false);
-    }, [setIsAuthenticated, profile.activeAccountId]);
+    }, [resetProfile]);
 
     const switchAccount = useCallback((accountId: string) => {
         setActiveAccount(accountId);
@@ -103,7 +108,7 @@ export const useAuthActions = () => {
         try {
             if (token) {
                 const decoded: any = jwtDecode(token);
-                if (decoded?.admin === true) setIsAdmin(true);
+                setIsAdmin(decoded?.admin === true);
                 if (decoded.username && decoded.password) setIsAuthenticated(true);
             }
         } finally {
@@ -115,5 +120,5 @@ export const useAuthActions = () => {
         setLogoutHandler(logout);
     }, [logout]);
 
-    return { login, logout, switchAccount, checkAuthStatus, isLoading, isLoginLoading, isAuthenticated, isAdmin };
+    return { login, logout, logoutAll, switchAccount, checkAuthStatus, isLoading, isLoginLoading, isAuthenticated, isAdmin };
 };

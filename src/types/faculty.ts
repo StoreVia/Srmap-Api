@@ -43,6 +43,7 @@ export interface FacultyItem {
   socialLinks?: { title: string; url: string }[];
   details?: FacultyDetails;
   ratingSummary?: FacultyRatingSummary;
+  commentCount?: number;
   updatedAt?: string | Date;
 }
 

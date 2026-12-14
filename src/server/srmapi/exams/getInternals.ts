@@ -1,3 +1,4 @@
+import { syncInternals } from "./internalsStatistics";
 import { useMongo } from "@/lib/database/useMongo";
 import { isSessionValid } from "@/shared/utils/functions";
 import { fetchInternalMarks } from "@/server/srmapi/exams/fetchInternals";
@@ -5,22 +6,25 @@ import { INVALID_CREDENTIALS, UNAUTHORIZED } from "@/shared/utils/messages";
 
 interface ResolveInternalsParams {
   username: string;
+  password: string;
   sessionId: string;
 }
 
 interface ResolveInternalsError {
   message?: string;
-  data?: Record<string, any>;
+  data?: Record<string, unknown>;
   status?: number;
 }
 
 interface ResolveInternalsResult {
   data?: Awaited<ReturnType<typeof fetchInternalMarks>>;
   error?: ResolveInternalsError;
+  statisticsSynced?: boolean;
 }
 
 export async function getInternalsForUser({
   username,
+  password,
   sessionId,
 }: ResolveInternalsParams): Promise<ResolveInternalsResult> {
   const initDb = await useMongo();
@@ -41,5 +45,11 @@ export async function getInternalsForUser({
     return { error: { message: INVALID_CREDENTIALS, data: { action: "logout" } } };
   }
 
-  return { data: result };
+  try {
+    const statisticsSynced = await syncInternals(username, password, result, user);
+    return { data: result, statisticsSynced };
+  } catch (error) {
+    console.error("Could not sync internal marks", error);
+    return { data: result, statisticsSynced: false };
+  }
 }

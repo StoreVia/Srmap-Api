@@ -1,7 +1,8 @@
 import * as crypto from "crypto";
 import { DateTime } from "luxon";
 import { useMongo } from "@/lib/database/useMongo";
-import { NextResponse, NextRequest } from "next/server";
+import { getCohort, syncDashboardInternals } from "@/server/srmapi/exams/internalsStatistics";
+import { after, NextResponse, NextRequest } from "next/server";
 import { fetchFromWebsite } from "@/server/srmapi/fetchData";
 import { fetchTimetable } from "@/server/srmapi/utils/extractTimetable";
 import { getTime, isSessionValid } from "@/shared/utils/functions";
@@ -61,10 +62,19 @@ export async function POST(req: NextRequest) {
                 {
                     $set: {
                         data: encryptedData,
-                        session_time: time
+                        session_time: time,
+                        ...getCohort(result.profile)
                     }
                 }
             );
+
+            after(async () => {
+                try {
+                    await syncDashboardInternals(auth.payload.username, sessionId, result);
+                } catch (error) {
+                    console.error("Could not sync internal marks", error);
+                }
+            });
 
             const today = DateTime.now().setZone("Asia/Kolkata").toFormat("dd-MM-yyyy");
 

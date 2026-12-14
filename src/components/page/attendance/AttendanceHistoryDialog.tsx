@@ -247,7 +247,7 @@ export function AttendanceHistoryDialog({ trigger, open: controlledOpen, onOpenC
                     ))}
 
                     <div className="pt-4 text-xs text-muted-foreground text-center">
-                        Attendance history data is stored in encrypted form.
+                        The server encrypts your attendance history using a key derived from your password.
                     </div>
                 </div>
             </DialogContent>

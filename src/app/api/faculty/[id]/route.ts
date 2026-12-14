@@ -1,11 +1,13 @@
+import { formatFacultyName } from "@/shared/utils/faculty";
 import { NextRequest, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { requireAuthResponse, errorResponse } from "@/server/utils/functions";
 import { useSecondaryMongo } from "@/lib/database/useMongo";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireAuthResponse(req);
+  const auth = req.headers.has("authorization") ? await requireAuthResponse(req) : null;
   if (auth instanceof NextResponse) return auth;
+  const username = auth?.payload.username;
 
   const { id } = await params;
   if (!id) return errorResponse("Missing faculty ID", {}, 400);
@@ -38,19 +40,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       });
     }
 
-    const username = auth.payload.username;
-    const studentRating = await ratingsCollection.findOne({
-      username,
-      facultyId: String(faculty._id)
-    });
+    const studentRating = username
+      ? await ratingsCollection.findOne({ username, facultyId: String(faculty._id) })
+      : null;
 
-    let name = faculty.name || "";
-    const half = name.length / 2;
-    if (name.length % 2 === 0 && name.slice(0, half) === name.slice(half)) {
-      name = name.slice(0, half);
-    }
-    name = name.replace(/^(Prof\.|Dr\.)([^\s])/i, "$1 $2");
-    faculty.name = name;
+    faculty.name = formatFacultyName(faculty.name);
 
     return NextResponse.json({
       success: true,
@@ -65,8 +59,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
           createdAt: studentRating.createdAt
         } : null
       }
-    });
-  } catch (err: any) {
-    return errorResponse(err.message || "Failed to load faculty details", {}, 500);
+    }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch {
+    return errorResponse("Failed to load faculty details", {}, 500);
   }
 }

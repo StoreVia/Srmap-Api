@@ -512,12 +512,9 @@ export default function ShareDetailPage({ params }: { params: Promise<{ id: stri
                         </div>
 
                         {!directDownloadUrl && (
-                            <Turnstile
-                                onVerify={(token) => setTurnstileToken(token)}
-                                onExpire={() => setTurnstileToken(null)}
-                                onError={() => setTurnstileToken(null)}
-                                className="flex justify-center my-2"
-                            />
+                            <div className="flex justify-center my-2">
+                                <Turnstile onTokenChange={setTurnstileToken} />
+                            </div>
                         )}
 
                         {directDownloadUrl && (

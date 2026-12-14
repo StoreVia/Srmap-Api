@@ -248,7 +248,10 @@ export async function issuePresignedFileDownload(params: {
 }): Promise<{ downloadUrl: string; filename: string; remainingDownloads: number }> {
     const { shareId, fileId, currentUser, turnstileToken, password, clientIp } = params;
 
-    const turnstileResult = await verifyTurnstileToken(turnstileToken, clientIp);
+    const turnstileResult = await verifyTurnstileToken(
+        turnstileToken,
+        new Headers(clientIp ? { "x-forwarded-for": clientIp } : {}),
+    );
     if (!turnstileResult.success) {
         const err: any = new Error(turnstileResult.error || "Turnstile verification failed");
         err.code = "TURNSTILE_FAILED";

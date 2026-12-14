@@ -9,6 +9,7 @@ import {
   requireAuthResponse,
   errorResponse,
 } from "@/server/utils/functions";
+import { deleteInternalsStudent } from "@/server/srmapi/exams/internalsStatistics";
 
 interface DiscordEmbed {
   title: string;
@@ -44,6 +45,7 @@ export async function DELETE(req: NextRequest) {
 
     if (!user) return errorResponse(UNAUTHORIZED);
 
+    await deleteInternalsStudent(auth.payload.username);
     const deleteResult = await db.deleteOne({ username: auth.payload.username });
 
     if (deleteResult.deletedCount !== 1) return errorResponse("Failed To Delete Account!");

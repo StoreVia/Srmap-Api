@@ -15,8 +15,9 @@ export async function POST(req: NextRequest) {
     if (auth instanceof NextResponse) return auth;
 
     try {
-        const { data, error } = await getInternalsForUser({
+        const { data, error, statisticsSynced } = await getInternalsForUser({
             username: auth.payload.username,
+            password: auth.payload.password,
             sessionId,
         });
 
@@ -24,7 +25,7 @@ export async function POST(req: NextRequest) {
             return errorResponse(error.message, error.data ?? {}, error.status ?? 400);
         }
 
-        return NextResponse.json({ success: true, message: "Success!", internals: data });
+        return NextResponse.json({ success: true, message: "Success!", internals: data, statisticsSynced });
 
     } catch (err) {
         console.log("Error From /api/srmapi/exams/internals:- ", err);

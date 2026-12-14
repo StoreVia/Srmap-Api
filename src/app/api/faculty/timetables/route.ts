@@ -17,9 +17,6 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
-  const auth = await requireAuthResponse(req);
-  if (auth instanceof NextResponse) return auth;
-
   try {
     const { searchParams } = new URL(req.url);
     const slug = searchParams.get("slug");
@@ -35,7 +32,7 @@ export async function GET(req: NextRequest) {
 
     const records = await searchFacultyTimetables(query || "", 30);
     return NextResponse.json({ success: true, data: records });
-  } catch (err: any) {
-    return errorResponse(err.message || "Failed to fetch faculty timetable", {}, 500);
+  } catch {
+    return errorResponse("Failed to fetch faculty timetable", {}, 500);
   }
 }

@@ -10,6 +10,11 @@ import { useLocalStorageContext } from "@/context/LocalStorageContext";
 
 const StudentDataContext = createContext<StudentDataContextType | undefined>(undefined);
 export const StudentDataProvider = ({ children }: { children: ReactNode }) => {
+  const { activeAccountId } = useAuth();
+  return <StudentAccountProvider key={activeAccountId}>{children}</StudentAccountProvider>;
+};
+
+function StudentAccountProvider({ children }: { children: ReactNode }) {
   const { logout, isAuthenticated } = useAuth();
   const { updateActiveAccount, profile: lProfile } = useLocalStorageContext();
 

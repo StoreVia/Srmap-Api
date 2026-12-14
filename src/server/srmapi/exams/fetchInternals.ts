@@ -1,27 +1,7 @@
 import * as cheerio from "cheerio";
 import { createClient } from "@/server/utils/functions";
 import { getFullDateAndTime } from "@/shared/utils/functions";
-
-interface InternalExamDetail {
-  name: string;
-  conducted_obtained?: string;
-  conducted_max?: string;
-  converted_obtained?: string;
-  converted_max?: string;
-}
-
-interface InternalSubject {
-  subject_code: string;
-  subject_name: string;
-  marks_obtained: string;
-  max_marks: string;
-  exams: InternalExamDetail[];
-}
-
-interface InternalData {
-  last_fetched: string;
-  subjects: InternalSubject[];
-}
+import type { InternalExamDetail, InternalSubject, InternalData } from "@/types/internals";
 
 function splitPair(raw: string): { left: string; right: string } {
   if (!raw) return { left: "", right: "" };

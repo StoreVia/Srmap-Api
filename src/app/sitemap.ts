@@ -19,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "timetable", priority: 0.9, changeFrequency: "weekly" as const },
     { path: "exams", priority: 0.9, changeFrequency: "weekly" as const },
     { path: "exams/internals", priority: 0.8, changeFrequency: "weekly" as const },
+    { path: "internals-comparison", priority: 0.8, changeFrequency: "weekly" as const },
     { path: "exams/past-internals", priority: 0.7, changeFrequency: "monthly" as const },
     { path: "exams/semester-results", priority: 0.8, changeFrequency: "weekly" as const },
     { path: "resources", priority: 0.85, changeFrequency: "weekly" as const },

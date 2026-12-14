@@ -355,9 +355,16 @@ export async function runFacultyAndStaffScrape(): Promise<void> {
       return f;
     });
 
-    await facultyCollection.deleteMany({});
     if (finalFaculty.length > 0) {
-      await facultyCollection.insertMany(finalFaculty as any);
+      const profiles = new Map(finalFaculty.map(profile => [profile.slug, profile]));
+      await facultyCollection.bulkWrite(Array.from(profiles, ([slug, profile]) => ({
+        updateOne: {
+          filter: { slug },
+          update: { $set: profile },
+          upsert: true
+        }
+      })));
+      await facultyCollection.deleteMany({ slug: { $nin: Array.from(profiles.keys()) } });
       await facultyCollection.createIndex({ name: "text", designation: "text", email: 1 });
       await facultyCollection.createIndex({ slug: 1 });
       await facultyCollection.createIndex({ email: 1 });
