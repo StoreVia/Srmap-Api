@@ -13,6 +13,8 @@ type Mode = "campus" | "your-section" | "sections";
 
 // CSE302, CSE 302 and CSE-302 all match the same course.
 const courseKey = (value: string) => value.toUpperCase().replace(/[\s-]/g, "");
+// Course names match case-insensitively, ignoring extra spaces.
+const nameKey = (value: string) => value.toUpperCase().replace(/\s+/g, " ").trim();
 
 export default function InternalsComparison({ sessionId }: { sessionId: string }) {
   const { data, request, loading, error, syncing, syncError, choose, refresh } = useInternalsComparison(sessionId);
@@ -33,7 +35,8 @@ export default function InternalsComparison({ sessionId }: { sessionId: string }
 
   const { mine, others } = useMemo(() => {
     if (!data) return { mine: [], others: [] };
-    const query = courseKey(courseSearch.trim());
+    const codeQuery = courseKey(courseSearch);
+    const nameQuery = nameKey(courseSearch);
     const own = new Set(data.mySubjectCodes.map(courseKey));
     const sorted = [...data.stats.subjects]
       .sort((a, b) => {
@@ -44,7 +47,10 @@ export default function InternalsComparison({ sessionId }: { sessionId: string }
         }
         return a.code.localeCompare(b.code);
       })
-      .filter((subject) => !query || courseKey(subject.code).includes(query));
+      .filter(
+        (subject) =>
+          !nameQuery || courseKey(subject.code).includes(codeQuery) || nameKey(subject.name).includes(nameQuery),
+      );
     // The student's own courses come first so they don't have to hunt for them.
     return {
       mine: sorted.filter((subject) => own.has(courseKey(subject.code))),
@@ -209,8 +215,8 @@ export default function InternalsComparison({ sessionId }: { sessionId: string }
               type="search"
               value={courseSearch}
               onChange={(event) => setCourseSearch(event.target.value)}
-              placeholder="Search course code (e.g. CSE 302)"
-              aria-label="Search courses by course code"
+              placeholder="Search by course code or name"
+              aria-label="Search courses by code or name"
               className="h-10 w-full rounded-md border border-input bg-background pl-9 pr-3 text-sm"
             />
           </label>
@@ -242,7 +248,7 @@ export default function InternalsComparison({ sessionId }: { sessionId: string }
           <CardContent className="py-8 text-center text-sm text-muted-foreground">
             {data.stats.subjects.length === 0
               ? "No internal marks are available for this comparison yet."
-              : "No course codes match your search."}
+              : "No courses match your search."}
           </CardContent>
         </Card>
       ) : null}
