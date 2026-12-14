@@ -147,7 +147,7 @@ function CommentThread({ slug, parent, onCountChange }: ThreadProps) {
         </p>
       )}
       {page.viewerHasCommented && (
-        <p className="text-xs text-muted-foreground">You have already commented from this browser.</p>
+        <p className="text-xs text-muted-foreground">You already commented.</p>
       )}
       {!page.items.length && (
         <p className="text-sm text-muted-foreground">No {parent ? "replies" : "comments"} yet.</p>

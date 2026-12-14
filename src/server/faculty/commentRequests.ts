@@ -74,7 +74,7 @@ export async function postComment(req: NextRequest, { id, commentId }: CommentPa
     }
 
     const data = await createComment(faculty.facultyId, content, author);
-    if (!data) return errorResponse("You already commented on this faculty member from this browser.", {}, 409);
+    if (!data) return errorResponse("You already commented.", {}, 409);
     return NextResponse.json({ success: true, data }, { status: 201 });
   } catch {
     return errorResponse("Could not post your message", {}, 500);
