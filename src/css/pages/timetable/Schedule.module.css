@@ -1,0 +1,188 @@
+.schedule {
+  container-type: inline-size;
+  overflow-x: auto;
+  scroll-padding-inline-start: 52px;
+  overscroll-behavior-x: contain;
+}
+
+.table {
+  width: 100%;
+  min-width: 72rem;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 4px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.25;
+  color: white;
+}
+
+.table th {
+  padding: 5px 0;
+  font-weight: 500;
+}
+
+.table th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 48px;
+  background: hsl(var(--card));
+}
+
+.table th[aria-current] {
+  color: #a8d1ff;
+  background: rgb(31 50 79);
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.end::before {
+  content: " – ";
+}
+
+.table td {
+  padding: 0;
+  height: 1px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 3%);
+}
+
+.slots {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: inherit;
+  gap: 3px;
+}
+
+.lesson {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 62px;
+  padding: 6px 9px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  background: rgb(var(--course) / 10%);
+  border-radius: inherit;
+  transition: background-color 160ms ease;
+  outline-offset: -2px;
+}
+
+.lesson[aria-current] {
+  box-shadow: inset 0 0 0 1.5px rgb(var(--course));
+  background: rgb(var(--course) / 18%);
+}
+
+.lesson:enabled:hover,
+.lesson:focus-visible {
+  background: rgb(var(--course) / 21%);
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+}
+
+.code {
+  font-weight: 600;
+  color: rgb(var(--course));
+}
+
+.venue,
+.section {
+  font-size: 11px;
+  color: #dce5f2;
+}
+
+.name {
+  width: 100%;
+  text-wrap: pretty;
+}
+
+.free {
+  color: #b3c0d3;
+}
+
+.minimal {
+  min-width: 264px;
+}
+
+.minimal .lesson {
+  min-height: 42px;
+}
+
+@container (max-width: 1030px) {
+  .minimal .lesson {
+    padding: 5px;
+    text-align: center;
+    align-items: center;
+  }
+
+  .minimal .details {
+    justify-content: center;
+    column-gap: 5px;
+  }
+
+  .minimal .end {
+    display: block;
+    color: #bcc8da;
+  }
+
+  .minimal .end::before {
+    content: none;
+  }
+}
+
+@container (max-width: 720px) {
+  .minimal {
+    border-spacing: 2px 3px;
+    font-size: clamp(10px, 2.95cqw, 12px);
+  }
+
+  .minimal th:first-child {
+    width: 30px;
+  }
+
+  .minimal td,
+  .minimal th[aria-current] {
+    border-radius: 7px;
+  }
+
+  .minimal .lesson {
+    padding: 4px 1px;
+  }
+
+  .minimal .venue {
+    display: none;
+  }
+
+  .minimal .code {
+    width: 100%;
+  }
+}
+
+@container (max-width: 318px) {
+  .minimal {
+    letter-spacing: -0.035em;
+  }
+
+  .minimal th:first-child {
+    width: 26px;
+  }
+
+  .minimal .lesson {
+    padding-inline: 0;
+  }
+
+  .minimal thead th {
+    font-variant-numeric: proportional-nums;
+  }
+}

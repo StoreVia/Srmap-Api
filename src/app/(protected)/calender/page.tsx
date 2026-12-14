@@ -73,9 +73,12 @@ const AcademicCalendar = () => {
       scrollRefs.current[`${activeTab}-${currentEventIndex}`]
     ) {
       setTimeout(() => {
-        scrollRefs.current[`${activeTab}-${currentEventIndex}`]?.scrollIntoView(
-          { behavior: "smooth", block: "center" }
-        );
+        const event = scrollRefs.current[`${activeTab}-${currentEventIndex}`];
+        const viewport = event?.closest("[data-radix-scroll-area-viewport]");
+        if (event && viewport) {
+          const top = viewport.scrollTop + event.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
+          viewport.scrollTo({ top: top - (viewport.clientHeight - event.clientHeight) / 2 });
+        }
       }, 300);
     }
   }, [activeTab, calendarData]);
@@ -92,8 +95,8 @@ const AcademicCalendar = () => {
         ref={(el) => {
           scrollRefs.current[`${type}-${index}`] = el;
         }}
-        className={`p-3 border rounded-lg ${
-          passed ? "bg-green-50 border-green-200 dark:text-black" : ""
+        className={`p-4 border rounded-2xl ${
+          passed ? "bg-background/30 border-white/5 text-slate-300" : ""
         }`}
       >
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2">
@@ -107,7 +110,7 @@ const AcademicCalendar = () => {
             variant={passed ? "default" : "outline"}
             className={`whitespace-nowrap text-xs sm:text-sm ${
               passed
-                ? "bg-green-500 dark:text-white hover:bg-green-600"
+                ? "bg-emerald-400/10 text-emerald-300 hover:bg-emerald-400/15"
                 : ""
             }`}
           >
@@ -128,8 +131,8 @@ const AcademicCalendar = () => {
     return (
       <div
         key={holiday.id}
-        className={`p-3 border rounded-lg ${
-          passed ? "bg-green-50 border-green-200 dark:text-black" : ""
+        className={`p-4 border rounded-2xl ${
+          passed ? "bg-background/30 border-white/5 text-slate-300" : ""
         }`}
       >
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2">
@@ -145,7 +148,7 @@ const AcademicCalendar = () => {
             variant={passed ? "default" : "outline"}
             className={`whitespace-nowrap text-xs sm:text-sm ${
               passed
-                ? "bg-green-500 dark:text-white hover:bg-green-600"
+                ? "bg-emerald-400/10 text-emerald-300 hover:bg-emerald-400/15"
                 : ""
             }`}
           >
@@ -167,7 +170,7 @@ const AcademicCalendar = () => {
   return (
     <div className="w-full">
       <div className="mb-4 sm:mb-6">
-        <h2 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2">
+        <h2 className="portal-heading mb-2">
           Academic Calendar AY 2025-26
         </h2>
         <p className="text-muted-foreground text-xs sm:text-sm md:text-base">

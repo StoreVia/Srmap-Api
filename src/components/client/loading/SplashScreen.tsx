@@ -3,20 +3,16 @@ import { Loader2 } from "lucide-react";
 
 export default function Loading() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-white dark:bg-gray-900">
+    <div className="portal-backdrop flex flex-col items-center justify-center gap-4">
       <Image
-        src="/icons/round_corner_logo.png"
+        src="/icons/192x192.png"
         alt="Loading"
-        width={130}
-        height={130}
+        width={64}
+        height={64}
         priority
-        className="
-          w-20 h-20
-          sm:w-24 sm:h-24
-          md:w-[130px] md:h-[130px]
-        "
+        className="rounded-2xl"
       />
-      <Loader2 className="h-5 w-5 animate-spin text-gray-600 dark:text-gray-300" />
+      <Loader2 className="h-5 w-5 animate-spin text-blue-300" />
     </div>
   );
 }

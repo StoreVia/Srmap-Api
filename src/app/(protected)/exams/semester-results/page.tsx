@@ -2,12 +2,12 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import API from "@/lib/api/axiosClient";
-import SessionCard from "@/components/utils/SessionCard";
+import { SessionPrompt } from "@/components/utils/SessionCard";
 import { useToast } from "@/hooks/utils/useToast";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/utils/useMobile";
 import { useSessionValidator } from "@/hooks/auth/useSessionValidator";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle, RefreshCw, Trophy } from "lucide-react";
 import { ExamResultRow } from "@/types/context/studentContext";
 import { useStudentData } from "@/context/StudentContext";
@@ -121,21 +121,13 @@ const SemesterResultsPage: React.FC = () => {
         {sessionValid && (
           <Button onClick={fetchSemesterResults} disabled={isLoading} className="flex items-center gap-2">
             <RefreshCw className={isLoading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
-            Refetch
+            Refresh
           </Button>
         )}
       </div>
 
       {!sessionValid && rows.length === 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Session Required</CardTitle>
-            <CardDescription>Initiate a session to view semester results</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <SessionCard />
-          </CardContent>
-        </Card>
+        <SessionPrompt description="Start a session to view your semester results." />
       )}
 
       {error && sessionValid && (

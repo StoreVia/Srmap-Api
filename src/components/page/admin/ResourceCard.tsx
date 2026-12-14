@@ -58,7 +58,7 @@ export function ResourceCard({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-7 w-7 p-0 text-destructive/80 hover:text-destructive hover:bg-destructive/10"
+                className="h-7 w-7 p-0 text-destructive hover:text-red-200 hover:bg-destructive/10"
                 onClick={() => onDelete(resource)}
                 title="Delete resource"
               >

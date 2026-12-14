@@ -3,7 +3,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { MenuItem } from "./types";
 import routePrefetch from "@/config/route-prefetch.json";
-import { List, Calendar, Video, ListChecks, Building, FileSpreadsheet, Folder, Calculator, CalendarDays, Library, User, Edit, Settings, Users, Shield, Gamepad2, Share2, GraduationCap } from "lucide-react";
+import { List, Calendar, Video, ListChecks, Building, FileSpreadsheet, Folder, Calculator, CalendarDays, Library, User, Settings, Users, Shield, Gamepad2, GraduationCap, BarChart3 } from "lucide-react";
 
 export function useDashboardNavigation() {
   const pathname = usePathname();
@@ -13,14 +13,13 @@ export function useDashboardNavigation() {
 
   useEffect(() => {
     const baseMenu: MenuItem[] = [
-      //{ title: "Feedback", shortTitle: "Feedback", path: "/feedback", icon: Edit, highlight: true },
-      { title: "Resources", shortTitle: "Files", path: "/resources", icon: Folder, highlight: true },
+      { title: "Resources", group: "Campus", shortTitle: "Files", path: "/resources", icon: Folder },
       { title: "Attendance Details", shortTitle: "Attendance", path: "/attendance", icon: List },
-      { title: "Time Table", shortTitle: "Timetable", path: "/timetable", icon: Calendar },
+      { title: "Timetable", shortTitle: "Timetable", path: "/timetable", icon: Calendar },
       { title: "Mark Attendance", shortTitle: "Mark Code", path: "/markattendance", icon: ListChecks },
-      { title: "Vacant", shortTitle: "Empty", path: "/vacant", icon: Building },
+      { title: "Vacant Rooms", shortTitle: "Rooms", path: "/vacant", icon: Building },
       {
-        title: "Exams",
+        title: "Exams", group: "Academics",
         shortTitle: "Exam",
         path: "/exams",
         icon: FileSpreadsheet,
@@ -30,16 +29,16 @@ export function useDashboardNavigation() {
           { title: "Semester Results", path: "/exams/semester-results" },
         ],
       },
+      { title: "Internals Comparison", shortTitle: "Compare", path: "/internals-comparison", icon: BarChart3 },
       { title: "CGPA Calculator", shortTitle: "CGPA", path: "/cgpa-calculator", icon: Calculator },
-      { title: "Academic Calender", shortTitle: "Calendar", path: "/calender", icon: CalendarDays },
-      { title: "Secure Share", shortTitle: "Share", path: "/share", icon: Share2 },
+      { title: "Academic Calendar", shortTitle: "Calendar", path: "/calender", icon: CalendarDays },
       { title: "Subjects", shortTitle: "Subjects", path: "/subjects", icon: Library },
-      { title: "Profile", shortTitle: "Profile", path: "/profile", icon: User },
+      { title: "Profile", group: "More", shortTitle: "Profile", path: "/profile", icon: User },
       { title: "Faculty & Staff", shortTitle: "Faculty", path: "/faculty", icon: GraduationCap },
       { title: "Settings", shortTitle: "Settings", path: "/settings", icon: Settings },
       {
         title: "About & GitHub",
-        shortTitle: "AboutUs",
+        shortTitle: "About",
         path: "/aboutus",
         icon: Users,
         subItems: [
@@ -58,7 +57,6 @@ export function useDashboardNavigation() {
         icon: Shield,
         subItems: [
           { title: "Admin", path: "/admin" },
-          { title: "SS Admin", path: "/admin/secureshare" },
           { title: "Resource Admin", path: "/admin/resources" },
           { title: "Faculty Admin", path: "/admin/faculty" },
           { title: "Captcha Admin", path: "/admin/captcha" },
@@ -111,7 +109,9 @@ export function useDashboardNavigation() {
       (item) => pathname.startsWith(item.path + "/")
     );
     if (subPathMatch) return subPathMatch.title;
-    return "Attendance Details";
+    if (pathname === "/apps") return "Mobile Apps";
+    if (pathname === "/feedback") return "Feedback";
+    return "SRMAPI";
   }, [menuItems, pathname, isActive]);
 
   return {

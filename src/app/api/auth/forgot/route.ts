@@ -7,6 +7,7 @@ import { isValidPassword } from "@/validators/auth/forgot";
 import { PARAMETERS } from "@/shared/utils/messages";
 import { userBlockedResponse } from "@/server/utils/responses";
 import { isBlocked, errorResponse } from "@/server/utils/functions";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 import { solveCaptcha } from "@/lib/captcha";
 import { recordCaptchaSelfSolve } from "@/server/captcha/captchaAdmin";
 
@@ -20,8 +21,13 @@ export async function POST(req: NextRequest) {
         return errorResponse(PARAMETERS);
     }
 
+    const verification = await verifyTurnstileToken(body.turnstileToken, req.headers);
+    if (!verification.success) {
+        return errorResponse(verification.error || "Verification failed", {}, 403);
+    }
+
     try {
-        if(await isBlocked(username)){
+        if (await isBlocked(username)) {
             return userBlockedResponse();
         }
 

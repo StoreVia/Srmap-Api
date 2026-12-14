@@ -1,6 +1,7 @@
 "use client"
 import * as React from "react"
 import Link from "next/link"
+import { formatCourseName } from "@/shared/utils/timetable"
 import { Badge } from "@/components/ui/badge"
 import { MapPin, GraduationCap } from "lucide-react"
 import AttendanceCard from "@/components/page/attendance/AttendanceCard"
@@ -32,8 +33,8 @@ export function SubjectDialog({
         <DialogHeader className="p-3 border-b">
           <div className="flex items-start justify-between gap-2">
             <div className="flex-1 min-w-0">
-              <DialogTitle className="text-base font-semibold truncate">
-                {subject?.name}
+              <DialogTitle className="text-base font-semibold break-words">
+                {subject?.name && formatCourseName(subject.name)}
               </DialogTitle>
               <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1 flex-wrap">
                 <Badge variant="secondary" className="font-mono text-xs">

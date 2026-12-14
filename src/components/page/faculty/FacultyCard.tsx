@@ -1,42 +1,45 @@
 "use client";
+import { formatFacultyName } from "@/shared/utils/faculty";
 import React, { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { FacultyItem } from "@/types/faculty";
-import { Star, ChevronDown, MapPin, Maximize2 } from "lucide-react";
+import { Star, ChevronDown, MapPin, Maximize2, MessageCircle } from "lucide-react";
 
 interface FacultyCardProps {
   faculty: FacultyItem;
   onSelect: (faculty: FacultyItem) => void;
+  onComment: (faculty: FacultyItem) => void;
   onRate: (faculty: FacultyItem) => void;
 }
 
-export function FacultyCard({ faculty, onSelect, onRate }: FacultyCardProps) {
+export function FacultyCard({ faculty, onSelect, onComment, onRate }: FacultyCardProps) {
   const [imageModalOpen, setImageModalOpen] = useState(false);
   const summary = faculty.ratingSummary;
   const hasRating = summary && summary.totalRatings > 0;
 
-  const cleanName = (name: string) => {
-    if (!name) return "";
-    let n = name.trim();
-    const half = n.length / 2;
-    if (n.length % 2 === 0 && n.slice(0, half) === n.slice(half)) {
-      n = n.slice(0, half);
-    }
-    return n.replace(/^(Prof\.|Dr\.)([^\s])/i, "$1 $2");
-  };
-
-  const displayName = cleanName(faculty.name);
+  const displayName = formatFacultyName(faculty.name);
   const displayImage = faculty.imageUrl || "https://www.srmap.edu.in/wp-content/uploads/2025/03/Faculty-Fallback_1.png";
 
   return (
     <>
-      <Card className="w-full overflow-hidden hover:shadow-md transition-all border-border/60 hover:border-primary/40 flex flex-col justify-between group">
-        <CardContent className="p-3.5 sm:p-4 flex flex-col h-full justify-between gap-3">
+      <Card className="w-full overflow-hidden transition-colors hover:border-blue-300/30 flex flex-col justify-between group">
+        <CardContent className="relative p-4 sm:p-5 flex flex-col h-full justify-between gap-3">
+          <button
+            type="button"
+            aria-label={`Open comments for ${displayName} (${faculty.commentCount ?? 0} comments)`}
+            title="View comments"
+            onClick={() => onComment(faculty)}
+            className="absolute right-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-md border bg-background/90 px-2 py-1.5 text-muted-foreground shadow-sm transition-colors hover:text-primary"
+          >
+            <MessageCircle className="h-4 w-4" />
+            <span className="min-w-[1ch] text-xs tabular-nums">{faculty.commentCount ?? 0}</span>
+          </button>
           <div className="cursor-pointer" onClick={() => onSelect(faculty)}>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 pr-9">
               <div
                 onClick={(e) => {
                   e.stopPropagation();
@@ -102,7 +105,7 @@ export function FacultyCard({ faculty, onSelect, onRate }: FacultyCardProps) {
 
               {faculty.officeLocation && (
                 <div className="flex items-center gap-2 text-muted-foreground truncate">
-                  <MapPin className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
+                  <MapPin className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
                   <span className="truncate">{faculty.officeLocation}</span>
                 </div>
               )}
@@ -202,5 +205,22 @@ export function FacultyCard({ faculty, onSelect, onRate }: FacultyCardProps) {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+export function FacultyCardSkeleton() {
+  return (
+    <Card className="space-y-4 p-4" aria-hidden="true">
+      <div className="flex items-center gap-3">
+        <Skeleton className="h-16 w-16 rounded-full" />
+        <Skeleton className="h-4 w-1/2" />
+      </div>
+      <Skeleton className="h-3 w-4/5" />
+      <Skeleton className="h-3 w-2/3" />
+      <div className="flex items-center justify-between border-t pt-3">
+        <Skeleton className="h-6 w-16" />
+        <Skeleton className="h-7 w-24" />
+      </div>
+    </Card>
   );
 }

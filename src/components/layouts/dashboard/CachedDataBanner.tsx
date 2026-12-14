@@ -35,19 +35,19 @@ export const CachedDataBanner: React.FC = () => {
   };
 
   return (
-    <div className="w-full bg-red-500 text-white text-center text-xs sm:text-sm py-2 px-4 font-medium z-30 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4">
+    <div className="w-full bg-amber-300/10 text-amber-200 text-xs py-2 px-4 font-medium z-30 flex items-center justify-center gap-2 sm:gap-4">
       <span>
-        Showing cached data from {lProfile.sessionTime} since college portal is down. Click below button if portal was up again!
+        Showing saved data from {lProfile.sessionTime}
       </span>
       <Button
         size="sm"
         variant="outline"
-        className="h-7 text-xs bg-transparent border-white text-white hover:bg-white hover:text-red-500"
+        className="h-8 shrink-0 border-amber-300/25 bg-transparent px-3 text-xs text-amber-100 hover:bg-amber-200/10 hover:text-white"
         disabled={isFetchingNewData}
         onClick={handleFetchNewData}
       >
         {isFetchingNewData && <Loader2 className="mr-2 h-3 w-3 animate-spin" />}
-        {isFetchingNewData ? "Fetching..." : "Fetch new data"}
+        {isFetchingNewData ? "Fetching..." : "Refresh"}
       </Button>
     </div>
   );

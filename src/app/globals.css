@@ -3,105 +3,110 @@
 @tailwind utilities;
 
 @layer base {
-  html {
-    background-color: hsl(var(--background));
+  :root {
+    color-scheme: dark;
+    --radius: 1rem;
+    --background: 222 62% 3.2%;
+    --foreground: 216 33% 97%;
+    --card: 220 38% 9%;
+    --card-foreground: var(--foreground);
+    --popover: 220 34% 12%;
+    --popover-foreground: var(--foreground);
+    --primary: 215 50% 98%;
+    --primary-foreground: 220 50% 6%;
+    --secondary: 219 27% 17%;
+    --secondary-foreground: var(--foreground);
+    --muted: 221 29% 14%;
+    --muted-foreground: 217 20% 71%;
+    --accent: 218 30% 20%;
+    --accent-foreground: 212 100% 95%;
+    --destructive: 356 100% 78%;
+    --destructive-foreground: 355 61% 10%;
+    --border: 219 24% 18%;
+    --input: 218 21% 26%;
+    --ring: 214 100% 76%;
+    --sidebar-background: 221 45% 6%;
+    --sidebar-foreground: 216 23% 80%;
+    --sidebar-primary: var(--ring);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: 218 50% 19%;
+    --sidebar-accent-foreground: 213 100% 82%;
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
   }
 
-  body {
-    @apply bg-background text-foreground;
-    min-height: 100vh;
-    scrollbar-width: thin;
-    scrollbar-color: hsl(var(--primary)) hsl(var(--muted));
+  html, body {
+    @apply bg-background text-foreground antialiased;
+    min-height: 100dvh;
   }
 
   * {
     @apply border-border;
     scrollbar-width: thin;
-    scrollbar-color: hsl(var(--primary)) hsl(var(--muted));
+    scrollbar-color: hsl(var(--input)) transparent;
   }
 
-  body {
-    @apply bg-background text-foreground;
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
   }
 
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+  button, input, select, textarea, a {
+    -webkit-tap-highlight-color: transparent;
   }
 
-  ::-webkit-scrollbar-track {
-    background-color: hsl(var(--muted));
-    border-radius: 10px;
+  h1, h2, h3 {
+    text-wrap: balance;
   }
 
-  ::-webkit-scrollbar-thumb {
-    background-color: hsl(var(--primary) / 0.5);
-    border-radius: 10px;
-    border: 2px solid hsl(var(--muted));
+  table {
+    font-variant-numeric: tabular-nums;
   }
 
-  ::-webkit-scrollbar-thumb:hover {
-    background-color: hsl(var(--primary));
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
   }
 
-  :root {
-    --background: 210 40% 98%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 210 100% 20%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-    --radius: 0.5rem;
-    --sidebar-background: 210 100% 20%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 210 60% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 210 100% 25%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 210 100% 25%;
-    --sidebar-ring: 210 60% 60%;
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer components {
+  .portal-backdrop {
+    min-height: 100dvh;
+    background: radial-gradient(ellipse at 50% 45%, #0b1220, #04070e 100%);
   }
 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 220 80% 8%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 210 60% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 210 100% 25%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 210 100% 25%;
-    --sidebar-ring: 210 60% 60%;
+  .portal-panel {
+    @apply rounded-3xl border border-white/10 bg-card text-card-foreground;
+    background-image: linear-gradient(135deg, rgb(136 173 246 / 5%), transparent 58%);
+  }
+
+  .portal-heading {
+    @apply text-2xl font-semibold leading-tight tracking-tight sm:text-3xl;
+  }
+
+  .portal-icon {
+    @apply inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-400/10 text-blue-300;
+  }
+
+  .portal-field {
+    @apply rounded-xl border border-input bg-background/50 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
+  }
+
+  .portal-danger {
+    @apply text-destructive hover:bg-destructive/10 hover:text-red-200 focus-visible:bg-destructive/10;
   }
 }

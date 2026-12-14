@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuthResponseAdmin, errorResponse } from "@/server/utils/functions";
 import { runFacultyAndStaffScrape, getScrapeProgress } from "@/server/faculty/scraperService";
-import { generateAllFacultyTimetables, getFacultyTimetableMeta, getFacultyTimetableProgress } from "@/server/faculty/timetableService";
+import { generateAllFacultyTimetables, getFacultyTimetableMeta, getFacultyTimetableProgress, resetFacultyTimetables } from "@/server/faculty/timetableService";
 import { useSecondaryMongo } from "@/lib/database/useMongo";
 
 export async function GET(req: NextRequest) {
@@ -87,6 +87,18 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    if (action === "reset-timetables") {
+      const deletedCount = await resetFacultyTimetables();
+      if (deletedCount === null) {
+        return errorResponse("A timetable operation is in progress. Try again when it finishes.", {}, 409);
+      }
+      return NextResponse.json({
+        success: true,
+        message: `Removed ${deletedCount} generated faculty timetables.`,
+        data: { deletedCount }
+      });
+    }
+
     if (action === "reset-ratings") {
       const client = await useSecondaryMongo();
       const db = client.db("faculty");
@@ -99,7 +111,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    return errorResponse("Invalid action. Must be 'scrape', 'timetables', or 'reset-ratings'", {}, 400);
+    return errorResponse("Invalid faculty action", {}, 400);
   } catch (err: any) {
     return errorResponse(err.message || "Action failed", {}, 500);
   }

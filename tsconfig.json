@@ -30,8 +30,8 @@
   },
   "include": [
     "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
+    "src/**/*.ts",
+    "src/**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "src/clients/WhatsappClient.js"
@@ -39,6 +39,6 @@
   "exclude": [
     "node_modules",
     "deprecated",
-    "arcade-server"
+    "deprecated/arcade-server",
   ]
 }

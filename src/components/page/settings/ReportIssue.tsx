@@ -153,7 +153,7 @@ const ReportIssue = ({
 
           <div>
             <Label>
-              Email {issueType === "Contact" ? <span className="text-red-500">*</span> : "(optional)"}
+              Email {issueType === "Contact" ? <span className="text-destructive">*</span> : "(optional)"}
             </Label>
             <Input
               type="email"

@@ -20,9 +20,9 @@ export function WhatIfAbsentButton({
       size={size}
       onClick={onClick}
       className={cn(
-        "text-xs font-semibold gap-1 sm:gap-1.5 shadow-sm transition-all shrink-0 h-8 px-2 sm:px-3 whitespace-nowrap",
+        "text-xs font-medium gap-1 sm:gap-1.5 shrink-0 h-9 px-3 whitespace-nowrap",
         isSimulationActive
-          ? "bg-blue-600 hover:bg-blue-700 text-white dark:bg-blue-600 dark:hover:bg-blue-700"
+          ? "bg-blue-200 text-slate-950 hover:bg-blue-100"
           : "hover:border-blue-300 hover:text-blue-700 dark:hover:text-blue-300",
         className
       )}

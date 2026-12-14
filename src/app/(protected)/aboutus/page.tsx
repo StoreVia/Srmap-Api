@@ -9,7 +9,7 @@ import { useAuth } from "@/context/AuthContext";
 import AzamImg from "../../../../public/devs/Azam.jpeg";
 import LuckyImg from "../../../../public/devs/Lucky.jpeg";
 import SuryaImg from "../../../../public/devs/Surya.jpeg";
-import BrahmendraImg from "../../../../public/devs/Brahmendra.jpg";
+import BrahmendraImg from "../../../../public/devs/Brahmendra.jpeg";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 const AboutUs = () => {
@@ -92,7 +92,7 @@ const AboutUs = () => {
           >
             <CardHeader>
               <div className="flex items-center space-x-4">
-                <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-white shadow-md">
+                <div className="relative w-16 h-16 rounded-full overflow-hidden border border-white/15">
                   <Image
                     src={member.avatarImage}
                     alt={member.name}
@@ -103,7 +103,7 @@ const AboutUs = () => {
                 </div>
                 <div className="flex-1">
                   <CardTitle className="text-xl">{member.name}</CardTitle>
-                  <CardDescription className="text-base font-medium text-blue-600">
+                  <CardDescription className="text-base font-medium text-blue-300">
                     {member.role}
                   </CardDescription>
                 </div>

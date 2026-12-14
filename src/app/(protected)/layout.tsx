@@ -19,8 +19,8 @@ function ProtectedDashboardLayoutContent({ children }: { children: React.ReactNo
   const [checked, setChecked] = useState(false);
   const [showFetchLoading, setShowFetchLoading] = useState(false);
   const fetchLoadingStartedAt = useRef<number | null>(null);
-  const publicRoutes = ["/", "/privacy", "/privacy/mobile", "/terms", "/aboutus"];
-  const isPublicRoute = publicRoutes.includes(pathname) || pathname.startsWith("/share/");
+  const publicRoutes = ["/", "/aboutus", "/faculty", "/github", "/apps"];
+  const isPublicRoute = publicRoutes.includes(pathname);
 
   useEffect(() => {
     if (isLoading) return;

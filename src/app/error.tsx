@@ -3,15 +3,13 @@ import Image from "next/image";
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
-import { useTheme } from "@/context/ThemeContext";
 import Logo from "../../public/icons/round_corner_logo.png";
 import ReportIssue from "@/components/page/settings/ReportIssue";
 import { ErrorFallbackProps } from "@/components/utils/ErrorBoundary";
-import { Sun, Moon, Home, AlertCircle, Bug } from "lucide-react";
+import { Home, AlertCircle, Bug } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const Error = ({ error, resetError }: ErrorFallbackProps) => {
-    const { theme, setTheme } = useTheme();
     const { isAuthenticated } = useAuth();
     const [showReportModal, setShowReportModal] = useState(false);
 
@@ -54,22 +52,6 @@ const Error = ({ error, resetError }: ErrorFallbackProps) => {
             {showReportModal && (
                 <ReportIssue onClose={() => setShowReportModal(false)} issueTypes={["Error"]} />
             )}
-
-            <div className="fixed top-4 right-4 z-50">
-                <Button
-                    onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-                    aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-                    variant="outline"
-                    size="icon"
-                    className="h-10 w-10 rounded-full"
-                >
-                    {theme === "dark" ? (
-                        <Sun className="h-4 w-4" />
-                    ) : (
-                        <Moon className="h-4 w-4" />
-                    )}
-                </Button>
-            </div>
 
             <Card className="w-full max-w-md shadow-lg">
                 <CardHeader className="text-center space-y-4 pb-4">

@@ -236,12 +236,12 @@ const CGPACalculator = () => {
                             <div className="flex justify-between items-center gap-2">
                                 <div className="min-w-0 flex-1">
                                     <CardTitle className="text-xl">
-                                        {isManualMode ? "Manual Mode" : "Auto Subjects Fill Mode"}
+                                        {isManualMode ? "Manual Mode" : "Subjects from your profile"}
                                     </CardTitle>
                                     <CardDescription>
                                         {isManualMode
-                                            ? "Add Your Subjects And Grades"
-                                            : "All Subjects All Already Filled Just Mark Your Expected Grades"}
+                                            ? "Add your subjects and grades."
+                                            : "Choose your expected grades below."}
                                     </CardDescription>
                                 </div>
                                 <Button
@@ -257,8 +257,7 @@ const CGPACalculator = () => {
 
                     <Card className="h-full flex flex-col justify-between">
                         <CardHeader>
-                            <CardTitle>Current Academic Status</CardTitle>
-                            <CardDescription>Your Current Semester And CGPA</CardDescription>
+                            <CardTitle>Academic summary</CardTitle>
                         </CardHeader>
                         <CardContent>
                             <div className="grid grid-cols-2 gap-4">
@@ -280,7 +279,7 @@ const CGPACalculator = () => {
                         <div className="flex justify-between items-center">
                             <div>
                                 <CardTitle>Subjects</CardTitle>
-                                <CardDescription>Enter Your Grades For Each Subject</CardDescription>
+                                <CardDescription>Select a grade for each subject.</CardDescription>
                             </div>
                             {isManualMode && (
                                 <Button onClick={addNewSubject} size="sm" className="text-white bg-university-700 hover:bg-university-800">
@@ -362,7 +361,7 @@ const CGPACalculator = () => {
                                                 variant="ghost"
                                                 size="sm"
                                                 onClick={() => removeSubject(subject.id)}
-                                                className="h-8 w-8 p-0 text-red-500 hover:text-red-700"
+                                                className="h-8 w-8 p-0 text-destructive hover:text-red-200"
                                             >
                                                 <X className="h-4 w-4" />
                                             </Button>
@@ -372,9 +371,9 @@ const CGPACalculator = () => {
                             ) : (
                                 <div className="text-center py-4 text-muted-foreground">
                                     {isManualMode ? (
-                                        <p>No Subjects Added, Click "Add Subject" Button To Add Subjects Manually..</p>
+                                        <p>Choose “Add Subject” to get started.</p>
                                     ) : (
-                                        <p>No Subjects Avilable In Your Profile.</p>
+                                        <p>No subjects found. Switch to manual mode to add them.</p>
                                     )}
                                 </div>
                             )}
@@ -389,7 +388,7 @@ const CGPACalculator = () => {
                                 <div className="text-sm text-muted-foreground">Current SGPA</div>
                             </div>
                             <div className="text-center">
-                                <div className="text-2xl font-bold text-green-600">{calculatedCGPA}</div>
+                                <div className="text-2xl font-bold text-emerald-300">{calculatedCGPA}</div>
                                 <div className="text-sm text-muted-foreground">New CGPA</div>
                             </div>
                             <div className="text-center">
@@ -409,7 +408,7 @@ const CGPACalculator = () => {
                         <div className="mt-6 flex flex-col sm:flex-row sm:justify-center sm:space-x-4 space-y-3 sm:space-y-0 items-center">
                             <Button
                                 onClick={performCalculation}
-                                className="w-full sm:w-auto bg-university-700 hover:bg-university-800 dark:bg-university-500 dark:hover:bg-university-600 text-white dark:text-white"
+                                className="w-full sm:w-auto"
                             >
                                 Calculate SGPA & CGPA
                             </Button>

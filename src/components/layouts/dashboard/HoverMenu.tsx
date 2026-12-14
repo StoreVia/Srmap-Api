@@ -17,7 +17,7 @@ export const HoverMenu: React.FC<HoverMenuProps> = ({
     <div
       className="fixed bg-popover border border-border rounded-md shadow-xl z-[9999] min-w-40 py-2"
       style={{
-        left: "50px",
+        left: "62px",
         top: `${mouseY - 20}px`,
       }}
       onMouseEnter={onMouseEnter}

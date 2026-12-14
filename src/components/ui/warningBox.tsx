@@ -53,12 +53,12 @@ const InfoBox: React.FC<InfoBoxProps> = ({
 }) => {
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-[100] px-4">
-      <div className="bg-white dark:bg-gray-900 w-full max-w-md p-6 rounded-xl shadow-xl space-y-4 border border-gray-200 dark:border-gray-700">
+      <div className="portal-panel w-full max-w-md p-6 shadow-xl space-y-4">
         <h2 className="text-lg font-bold text-gray-800 dark:text-gray-100">{title}</h2>
         <div className="text-sm text-gray-700 dark:text-gray-300">
           {parseDescription(description)}
         </div>
-        <p className="text-sm text-red-600 font-medium">{warning}</p>
+        <p className="text-sm text-destructive font-medium">{warning}</p>
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="outline" onClick={onCancel}>
             Cancel

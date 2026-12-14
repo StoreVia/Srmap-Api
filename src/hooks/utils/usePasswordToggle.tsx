@@ -1,6 +1,5 @@
 "use client";
 import { JSX, useState } from "react";
-import { useTheme } from "next-themes";
 import { Eye, EyeOff } from "lucide-react";
 
 interface UsePasswordToggleOptions {
@@ -17,7 +16,6 @@ interface PasswordToggleReturn {
 const usePasswordToggle = ({ initialVisible = false, buttonClassName = "" }: UsePasswordToggleOptions = {}): PasswordToggleReturn => {
 
     const [visible, setVisible] = useState(initialVisible);
-    const { theme } = useTheme();
 
     const toggleVisibility = () => setVisible((prev) => !prev);
 
@@ -29,10 +27,7 @@ const usePasswordToggle = ({ initialVisible = false, buttonClassName = "" }: Use
             type="button"
             onClick={toggleVisibility}
             aria-label={ariaLabel}
-            className={`absolute right-3 top-1/2 transform -translate-y-1/2 p-1 rounded-md transition-colors ${theme === "dark"
-                ? "text-slate-400 hover:text-slate-200 hover:bg-slate-600"
-                : "text-slate-500 hover:text-slate-700 hover:bg-slate-100"
-                } ${buttonClassName}`}
+            className={`absolute right-1 top-1/2 transform -translate-y-1/2 p-3 rounded-full transition-colors text-slate-400 hover:text-slate-200 hover:bg-white/5 ${buttonClassName}`}
         >
             {icon}
         </button>

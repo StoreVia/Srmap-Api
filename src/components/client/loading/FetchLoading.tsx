@@ -2,13 +2,11 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
-import { useTheme } from "@/context/ThemeContext";
 import { useStudentData } from "@/context/StudentContext";
 import { CachedDataPrompt } from "@/components/utils/CachedDataPrompt";
 
 export default function LoadingPage() {
-  const { theme } = useTheme();
-  const { logout } = useAuth();
+  const { requestLogout } = useAuth();
   const { loadCachedDataPrompt, useCachedData } = useStudentData();
   const [showLogout, setShowLogout] = useState(false);
 
@@ -22,14 +20,14 @@ export default function LoadingPage() {
 
   return (
     <div
-      className={`min-h-screen flex flex-col items-center justify-center transition-colors duration-200 ${theme === "dark" ? "bg-gray-900" : "bg-white"}`}
+      className="portal-backdrop fixed inset-0 flex flex-col items-center overflow-y-auto px-4 py-8"
     >
-      <div className="text-center">
+      <div className="my-auto w-full max-w-2xl text-center">
         <div className="mb-6 flex justify-center">
-          <svg className={`loading-flow h-auto w-full max-w-[960px] ${theme === "dark" ? "dark-theme" : ""}`} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-label="Request flowing from Tomcat through SRMAPI to the user">
+          <svg className="loading-flow h-auto w-full max-w-2xl dark-theme" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-label="Request flowing from Tomcat through SRMAPI to the user">
   <style>{`
     .loading-flow { --c:#404040; }
-    .loading-flow.dark-theme { --c:#e8e8e8; }
+    .loading-flow.dark-theme { --c:#adcfff; }
     .loading-flow .ring { fill:none; stroke:var(--c); stroke-opacity:.18; stroke-width:2; }
     .loading-flow .link { stroke:var(--c); stroke-width:3; stroke-linecap:round; stroke-dasharray:2 12; opacity:.55;
             animation: loadingFlow .25s linear infinite; }
@@ -101,18 +99,18 @@ export default function LoadingPage() {
 </svg>
         </div>
         <h2
-          className={`text-2xl font-semibold mb-2 ${theme === "dark" ? "text-white" : "text-gray-900"}`}
+          className="text-2xl font-semibold mb-2 text-white"
         >
           Loading...
         </h2>
         <p
-          className={`text-lg ${theme === "dark" ? "text-gray-300" : "text-gray-600"}`}
+          className="text-base text-muted-foreground"
         >
-          Fetching Data From Portal
+          Fetching data from the student portal
         </p>
         {showLogout && (
           <div className="mt-6">
-            <Button variant="destructive" onClick={() => logout()}>
+            <Button variant="destructive" onClick={requestLogout}>
               Logout
             </Button>
           </div>
@@ -122,7 +120,7 @@ export default function LoadingPage() {
       <CachedDataPrompt
         open={loadCachedDataPrompt}
         onConfirm={useCachedData}
-        onCancel={() => logout()}
+        onCancel={requestLogout}
         cancelText="Logout"
       />
     </div>

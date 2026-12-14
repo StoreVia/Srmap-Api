@@ -7,7 +7,6 @@ import { useStudentData } from "@/context/StudentContext";
 import SessionCard from "@/components/utils/SessionCard";
 import { extractErrorMessage } from "@/shared/utils/functions";
 import { useSessionValidator } from "@/hooks/auth/useSessionValidator";
-import { useScrollIndicator } from "@/hooks/utils/useScrollIndicator";
 import { useLocalStorageContext } from "@/context/LocalStorageContext";
 import type { AttendanceShape } from "@/hooks/timetable/useSubjectMaps";
 import { useSubjectMaps } from "@/hooks/timetable/useSubjectMaps";
@@ -85,7 +84,6 @@ const AttendanceDetails = () => {
   const { attendance, timetable, subjects } = useStudentData();
   const { sessionValid, sessionId } = useSessionValidator();
   const { settings, updateSettings } = useLocalStorageContext();
-  const { ScrollIndicator } = useScrollIndicator();
   const { subjectCodeToName } = useSubjectMaps(subjects, attendance);
 
   const [rawSubjects, setRawSubjects] = useState<AttendanceShape[]>([]);
@@ -278,15 +276,16 @@ const AttendanceDetails = () => {
         onReset={handleReset}
       />
 
-      <div className="flex mb-6 items-center justify-between">
-        <div className="flex items-center gap-1 sm:gap-2 ml-auto flex-nowrap shrink-0">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        {hasActiveModifications && <h2 className="text-xl font-semibold tracking-tight">Projected attendance</h2>}
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           {hasActiveModifications && (
             <Button
               variant="outline"
               size="sm"
               onClick={handleReset}
               disabled={isResetting}
-              className="text-xs px-2 sm:px-2.5 h-8 gap-1 dark:bg-white dark:text-black shrink-0 whitespace-nowrap"
+              className="text-xs px-2 sm:px-2.5 h-9 gap-1 dark:bg-white dark:text-black shrink-0 whitespace-nowrap"
             >
               <RotateCcw className={`h-3.5 w-3.5 shrink-0 ${isResetting ? "animate-spin" : ""}`} />
               <span className="hidden sm:inline">Reset</span>
@@ -304,7 +303,7 @@ const AttendanceDetails = () => {
             size="sm"
             onClick={handleCalculateToday}
             disabled={isCalculating}
-            className="text-xs px-2 sm:px-3 h-8 gap-1 sm:gap-1.5 shrink-0 whitespace-nowrap"
+            className="text-xs px-2 sm:px-3 h-9 gap-1 sm:gap-1.5 shrink-0 whitespace-nowrap"
           >
             {isCalculating ? (
               <>
@@ -325,7 +324,7 @@ const AttendanceDetails = () => {
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 w-8 p-0 flex items-center justify-center shrink-0"
+                className="h-9 w-9 p-0 flex items-center justify-center shrink-0"
                 title="Options"
               >
                 <MoreVertical className="h-4 w-4" />
@@ -347,7 +346,7 @@ const AttendanceDetails = () => {
             variant={currentSort !== "default" ? "default" : "outline"}
             size="sm"
             onClick={handleCycleSort}
-            className="h-8 w-8 p-0 flex items-center justify-center shrink-0"
+            className="h-9 w-9 p-0 flex items-center justify-center shrink-0"
             title={`Sort mode: ${currentSort}`}
           >
             {getSortIcon(currentSort)}
@@ -357,7 +356,7 @@ const AttendanceDetails = () => {
       </div>
 
       {displayedSubjects.length > 0 ? (
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))] gap-4">
           {displayedSubjects.map((subject) => (
             <AttendanceCard
               key={subject.subject_code}
@@ -367,8 +366,8 @@ const AttendanceDetails = () => {
           ))}
         </div>
       ) : (
-        <div className="text-center p-8 border rounded-lg">
-          <p className="text-muted-foreground">No Subjects Found.</p>
+        <div className="portal-panel px-6 py-16 text-center text-sm">
+          <p className="text-muted-foreground">No attendance records are available yet.</p>
         </div>
       )}
 
@@ -395,7 +394,6 @@ const AttendanceDetails = () => {
         </DialogContent>
       </Dialog>
 
-      <ScrollIndicator />
     </div>
   );
 };

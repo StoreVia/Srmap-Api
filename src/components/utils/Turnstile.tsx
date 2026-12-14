@@ -1,87 +1,137 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-interface TurnstileProps {
-  onVerify: (token: string) => void;
-  onExpire?: () => void;
-  onError?: () => void;
-  theme?: "light" | "dark" | "auto";
-  className?: string;
+interface TurnstileApi {
+  render: (container: HTMLElement, options: Record<string, unknown>) => string;
+  remove: (widgetId: string) => void;
 }
 
 declare global {
   interface Window {
-    turnstile?: {
-      render: (
-        container: string | HTMLElement,
-        options: Record<string, unknown>
-      ) => string;
-      reset: (widgetId: string) => void;
-      remove: (widgetId: string) => void;
-    };
-    onTurnstileLoad?: () => void;
+    turnstile?: TurnstileApi;
   }
 }
 
-const SITEKEY = process.env.NEXT_PUBLIC_TURNSTILE_SITEKEY!;
+const sitekey = process.env.NEXT_PUBLIC_TURNSTILE_SITEKEY;
+let scriptReady: Promise<TurnstileApi> | undefined;
 
-export function Turnstile({ onVerify, onExpire, onError, theme = "auto", className }: TurnstileProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const widgetIdRef = useRef<string | null>(null);
-  const callbacksRef = useRef({ onVerify, onExpire, onError });
-  callbacksRef.current = { onVerify, onExpire, onError };
+function loadTurnstile() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  if (!scriptReady) {
+    scriptReady = new Promise<TurnstileApi>((resolve, reject) => {
+      const script = document.createElement("script");
+      const fail = () => {
+        script.remove();
+        scriptReady = undefined;
+        reject(new Error("Cloudflare verification could not load."));
+      };
+
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.onload = () => window.turnstile ? resolve(window.turnstile) : fail();
+      script.onerror = fail;
+      document.head.appendChild(script);
+    });
+  }
+  return scriptReady;
+}
+
+type TokenHandler = (token: string | null) => void;
+
+export function Turnstile({ onTokenChange }: { onTokenChange: TokenHandler }) {
+  const wrapper = useRef<HTMLDivElement>(null);
+  const container = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    let cancelled = false;
+    const host = wrapper.current;
+    if (!host) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const width = entry.contentRect.width;
+      if (width > 0) setScale(Math.min(1, width / 300));
+    });
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, []);
 
-    function renderWidget() {
-      if (cancelled || !window.turnstile || !containerRef.current) return;
+  useEffect(() => {
+    const target = container.current;
+    if (!target) return;
 
-      if (widgetIdRef.current) {
-        window.turnstile.remove(widgetIdRef.current);
-        widgetIdRef.current = null;
-      }
+    const resolution = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    const refresh = () => setAttempt(value => value + 1);
+    resolution.addEventListener("change", refresh);
 
-      containerRef.current.innerHTML = "";
+    let active = true;
+    let widgetId: string | undefined;
+    const invalidate = () => {
+      if (active) onTokenChange(null);
+    };
+    const fail = () => {
+      if (!active) return;
+      invalidate();
+      setFailed(true);
+    };
 
-      widgetIdRef.current = window.turnstile.render(containerRef.current, {
-        sitekey: SITEKEY,
-        theme,
-        callback: (token: string) => callbacksRef.current.onVerify(token),
-        "expired-callback": () => callbacksRef.current.onExpire?.(),
-        "error-callback": () => callbacksRef.current.onError?.(),
+    invalidate();
+    setFailed(false);
+    loadTurnstile().then(api => {
+      if (!active) return;
+      widgetId = api.render(target, {
+        sitekey,
+        theme: "dark",
+        appearance: "always",
+        size: "flexible",
+        callback: (token: string) => {
+          if (!active) return;
+          setFailed(false);
+          onTokenChange(token);
+        },
+        "expired-callback": invalidate,
+        "timeout-callback": invalidate,
+        "error-callback": fail,
       });
-    }
-
-    const existingScript = document.querySelector(
-      'script[src*="challenges.cloudflare.com/turnstile"]'
-    );
-
-    if (window.turnstile) {
-      renderWidget();
-    } else if (existingScript) {
-      window.onTurnstileLoad = renderWidget;
-    } else {
-      window.onTurnstileLoad = renderWidget;
-      const script = document.createElement("script");
-      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad";
-      script.async = true;
-      script.defer = true;
-      document.head.appendChild(script);
-    }
+    }).catch(fail);
 
     return () => {
-      cancelled = true;
-      if (widgetIdRef.current && window.turnstile) {
-        window.turnstile.remove(widgetIdRef.current);
-        widgetIdRef.current = null;
-      }
-      if (containerRef.current) {
-        containerRef.current.innerHTML = "";
-      }
+      active = false;
+      resolution.removeEventListener("change", refresh);
+      if (widgetId) window.turnstile?.remove(widgetId);
     };
-  }, [theme]);
+  }, [attempt, onTokenChange]);
 
-  return <div ref={containerRef} className={className} />;
+  return (
+    <div ref={wrapper} className="w-full min-w-0">
+      <div className="relative w-full overflow-clip" style={{ height: 65 * scale }}>
+        <div
+          ref={container}
+          className="absolute left-0 top-0 w-full min-w-[300px] origin-top-left leading-[0]"
+          style={{ transform: scale < 1 ? `scale(${scale})` : undefined }}
+        />
+      </div>
+      {failed && (
+        <p role="alert" className="mt-2 text-center text-sm text-muted-foreground">
+          Verification failed.{" "}
+          <button type="button" className="text-blue-300 underline" onClick={() => setAttempt(value => value + 1)}>
+            Retry
+          </button>
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function useTurnstile() {
+  const [token, setToken] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  function reset() {
+    setToken(null);
+    setAttempt(value => value + 1);
+  }
+
+  return { token, reset, widget: <Turnstile key={attempt} onTokenChange={setToken} /> };
 }

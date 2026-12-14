@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { RotateCcw } from "lucide-react";
+import { CalendarDays, CircleCheck, CircleMinus, CircleX, RotateCcw, Target } from "lucide-react";
 import AttendanceDialog from "./OdMlDialog";
 import SimulationDialog from "./SimulationDialog";
 import { Button } from "@/components/ui/button";
@@ -89,126 +89,63 @@ const AttendanceCard = ({
   const displayedAttended = subject.attended + futureAttendedClasses;
   const hasSimulations = simulatedBunks > 0 || futureAttendedClasses > 0;
 
-  const percentageColor =
-    simulatedPercentage < 75
-      ? "text-red-500"
-      : simulatedPercentage <= 80
-      ? "text-orange-500"
-      : "text-blue-500";
+  const tone = simulatedPercentage < 75
+    ? "text-destructive"
+    : simulatedPercentage <= 80 ? "text-amber-300" : "text-blue-300";
+
+  const stats = [
+    { label: "Present", value: displayedAttended, icon: CircleCheck, color: "text-emerald-300" },
+    { label: "Absent", value: absentClasses, icon: CircleX, color: "text-rose-300" },
+    { label: "Total", value: displayedTotal, icon: CalendarDays, color: "text-blue-300" },
+    classesNeeded
+      ? { label: "Must attend", value: classesNeeded, icon: Target, color: "text-amber-300" }
+      : { label: "Can skip", value: remainingBunks, icon: CircleMinus, color: "text-violet-300" },
+  ];
 
   return (
     <>
-      <Card
-        className={`overflow-hidden transition-all duration-200 border-border/80 ${
-          isPredictedChanged ? "border-blue-500 ring-1 ring-blue-500/20" : ""
-        }`}
-      >
-        {isPredictedChanged && (
-          <div className="h-1 w-full bg-gradient-to-r from-blue-400 via-indigo-500 to-purple-500" />
-        )}
-
-        <CardContent className="p-3 sm:p-3.5 space-y-2.5">
-          {/* Top Header: Title, Code & Percentage */}
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0 flex-1">
-              <h3 className="text-sm sm:text-base font-bold tracking-tight text-foreground truncate leading-snug">
-                {subject.subject_name}
-              </h3>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="text-[11px] text-muted-foreground font-mono font-medium">
-                  {subject.subject_code}
-                </span>
-                {isPredictedChanged && (
-                  <span className="text-[9px] font-semibold px-1 py-0.2 rounded bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-                    Predicted
-                  </span>
+      <Card className={`flex flex-col ${isPredictedChanged || hasSimulations ? "border-blue-400/60" : ""}`}>
+        <CardContent className="flex flex-1 flex-col gap-5 p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
+                <span>{subject.subject_code}</span>
+                {(isPredictedChanged || hasSimulations) && (
+                  <span className="text-blue-300">{hasSimulations ? "Simulated" : "Predicted"}</span>
                 )}
               </div>
+              <h3 className="mt-1.5 break-words text-base font-semibold leading-snug tracking-tight">{subject.subject_name}</h3>
             </div>
-
-            <div className="flex items-center gap-1 shrink-0">
-              <div className="bg-muted px-2 py-1 rounded-md">
-                <span className={`text-sm font-bold tabular-nums ${percentageColor}`}>
-                  {simulatedPercentage.toFixed(2)}%
-                </span>
+            <AttendanceDialog subject={subject} />
+          </div>
+          <div className={`mt-auto ${tone}`}>
+            <div className="mb-3 flex items-baseline justify-between">
+              <span className="text-2xl font-semibold tracking-tight tabular-nums">{simulatedPercentage.toFixed(2)}%</span>
+              <span className="text-xs text-muted-foreground">Target 75%</span>
+            </div>
+            <div className="relative h-1.5 rounded-full bg-white/10">
+              <div className="h-full rounded-full bg-current transition-[width] duration-300"
+                style={{ width: `${Math.min(100, simulatedPercentage)}%` }} />
+              <span className="absolute -top-1 left-3/4 h-3.5 w-0.5 rounded-full bg-white/80" />
+            </div>
+          </div>
+          <dl className="grid grid-cols-[1fr_1fr_1fr_minmax(max-content,1fr)] divide-x divide-white/10 text-center text-white">
+            {stats.map(({ label, value, icon: Icon, color }) => (
+              <div key={label} className="flex flex-col-reverse items-center justify-end gap-1 px-1">
+                <dt className="text-xs font-medium">{label}</dt>
+                <dd className="flex items-center justify-center gap-1.5 text-lg font-semibold leading-6 tabular-nums">
+                  <Icon aria-hidden="true" className={`size-4 shrink-0 ${color}`} />
+                  {value}
+                </dd>
               </div>
-              <AttendanceDialog subject={subject} />
-            </div>
-          </div>
-
-          {/* Compact Progress Bar */}
-          <div>
-            <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-300 ${
-                  simulatedPercentage < 75
-                    ? "bg-red-500"
-                    : simulatedPercentage <= 80
-                    ? "bg-orange-500"
-                    : "bg-blue-600"
-                }`}
-                style={{ width: `${Math.min(simulatedPercentage, 100)}%` }}
-              />
-            </div>
-            <div className="flex justify-between mt-1 text-[10px] text-muted-foreground font-medium">
-              <span>Min: 75%</span>
-              <span className="tabular-nums">Current: {simulatedPercentage.toFixed(2)}%</span>
-            </div>
-          </div>
-
-          {/* Compact 2x2 Stats Grid */}
-          <div className="grid grid-cols-2 gap-1.5">
-            <div className="bg-muted/70 px-2 py-1.5 rounded-md">
-              <p className="text-[10px] text-muted-foreground font-medium leading-none">Present</p>
-              <p className="text-base font-bold text-green-600 dark:text-green-500 mt-1 tabular-nums leading-none">
-                {displayedAttended}
-              </p>
-            </div>
-            <div className="bg-muted/70 px-2 py-1.5 rounded-md">
-              <p className="text-[10px] text-muted-foreground font-medium leading-none">Absent</p>
-              <p className="text-base font-bold text-red-600 dark:text-red-500 mt-1 tabular-nums leading-none">
-                {absentClasses}
-              </p>
-            </div>
-            <div className="bg-muted/70 px-2 py-1.5 rounded-md">
-              <p className="text-[10px] text-muted-foreground font-medium leading-none">Total</p>
-              <p className="text-base font-bold text-foreground mt-1 tabular-nums leading-none">
-                {displayedTotal}
-              </p>
-            </div>
-            <div className="bg-muted/70 px-2 py-1.5 rounded-md">
-              <p className="text-[10px] text-muted-foreground font-medium leading-none">Can Skip</p>
-              <p className="text-base font-bold text-foreground mt-1 tabular-nums leading-none">
-                {remainingBunks}
-              </p>
-            </div>
-
-            {/* Need to Attend / Status Row */}
-            {simulatedPercentage < 75 && (
-              <div className="bg-red-500/10 border border-red-500/20 px-2.5 py-1.5 rounded-md col-span-2 flex items-center justify-between">
-                <span className="text-xs font-semibold text-red-600 dark:text-red-400">Need to Attend</span>
-                <span className="text-sm font-bold text-red-600 dark:text-red-400 tabular-nums">
-                  {classesNeeded} {classesNeeded === 1 ? "class" : "classes"}
-                </span>
-              </div>
-            )}
-          </div>
-
-          {/* Compact Action Buttons */}
-          <div className="flex items-center gap-1.5 pt-0.5">
-            <Button
-              type="button"
-              onClick={() => setBunksDialogOpen(true)}
-              className="flex-1 text-xs h-8 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-md shadow-xs"
-            >
-              Plan Bunks
+            ))}
+          </dl>
+          <div className="flex flex-wrap items-center gap-2 border-t pt-4">
+            <Button type="button" variant="secondary" size="sm" className="flex-1 px-2 text-xs" onClick={() => setBunksDialogOpen(true)}>
+              Plan bunks
             </Button>
-            <Button
-              type="button"
-              onClick={() => setFutureDialogOpen(true)}
-              className="flex-1 text-xs h-8 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-md shadow-xs"
-            >
-              Future
+            <Button type="button" variant="secondary" size="sm" className="flex-1 px-2 text-xs" onClick={() => setFutureDialogOpen(true)}>
+              Future classes
             </Button>
             {hasSimulations && (
               <Button

@@ -1,10 +1,8 @@
+.DS_Store
 .next
 .env
 .env.local
-.DS_Store
 dist
-temp
-captchas
 public/sw.js
 workbox-*.js
 node_modules
@@ -12,4 +10,4 @@ node_modules
 next-env.d.ts
 empty_classrooms.json
 arcade.db*
-deprecated/python
+src 2

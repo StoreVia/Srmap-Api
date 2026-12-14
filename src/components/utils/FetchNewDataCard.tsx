@@ -5,7 +5,6 @@ import { Loader2, RefreshCw } from "lucide-react";
 import { useStudentData } from "@/context/StudentContext";
 import { Button } from "@/components/ui/button";
 import WarningPopup from "@/components/ui/warningBox";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface FetchNewDataCardProps {
@@ -58,7 +57,7 @@ export default function FetchNewDataCard({
           disabled={isLoading}
           className="w-full flex items-center gap-3 px-4 py-3 transition-colors text-left disabled:opacity-50 disabled:cursor-not-allowed hover:bg-muted/50"
         >
-          <span className="shrink-0 text-muted-foreground">
+          <span className="portal-icon">
             <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
           </span>
           <div className="flex-1 min-w-0">
@@ -75,7 +74,7 @@ export default function FetchNewDataCard({
             <CardDescription>{description}</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col items-center justify-center space-y-4 py-8">
+            <div className="flex justify-center py-2">
               <Button
                 onClick={() => confirmBeforeFetch ? setConfirmOpen(true) : fetchNewData()}
                 disabled={isLoading}
@@ -89,11 +88,6 @@ export default function FetchNewDataCard({
                   "Fetch New Data"
                 )}
               </Button>
-              <Alert>
-                <AlertDescription className="text-red-500 animate-bounce">
-                  Click above to fetch your latest student data and calculate CGPA.
-                </AlertDescription>
-              </Alert>
             </div>
           </CardContent>
         </Card>

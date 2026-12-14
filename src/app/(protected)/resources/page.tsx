@@ -301,7 +301,8 @@ const Resources = () => {
                         type="text"
                         inputMode="search"
                         enterKeyHint="search"
-                        placeholder="Search subjects by code or name across all years (e.g. CSE 102, Physics, Economics)..."
+                        aria-label="Search subjects by code or name across all years"
+                        placeholder="Subject name or code"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="pl-11 pr-24 h-12 w-full text-base rounded-xl border-primary/25 focus-visible:ring-primary shadow-sm [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
@@ -418,7 +419,7 @@ const Resources = () => {
             )}
 
             {/* Year & Course Selectors */}
-            <div className="flex flex-col md:flex-row md:gap-4">
+            <div className="flex flex-col gap-4 md:flex-row">
                 <div className="flex-1 min-w-0">
                     <label htmlFor="yearSelect" className="block text-sm font-medium mb-1">
                         Select Year
@@ -482,13 +483,12 @@ const Resources = () => {
                 </div>
             </div>
 
-            {/* Mobile Subject Toggle */}
-            <div className="md:hidden">
+            <div className={selectedCourse || selectedSubject ? "md:hidden" : "hidden"}>
                 <Button
                     variant="outline"
                     className="w-full flex justify-between items-center overflow-hidden"
                     onClick={() => setShowSubjects(!showSubjects)}
-                    disabled={!selectedCourse && !selectedSubject}
+                    aria-expanded={showSubjects}
                 >
                     <span className="truncate text-left mr-2 flex-1">
                         {currentSubject
@@ -502,7 +502,7 @@ const Resources = () => {
             {/* Main Content Layout */}
             <div className="flex flex-col md:flex-row gap-4 md:gap-6 min-w-0">
                 {/* Subjects Column */}
-                <div className={`w-full md:w-1/3 lg:w-1/4 border border-primary/20 rounded-lg p-3 min-w-0 ${showSubjects ? "block" : "hidden md:block"}`}>
+                <div className={`w-full md:w-1/3 lg:w-1/4 portal-panel p-4 min-w-0 ${showSubjects && selectedCourse ? "block" : "hidden md:block"}`}>
                     <div className="space-y-3">
                         <div className="flex items-center justify-between">
                             <h3 className="font-semibold text-base">Subjects</h3>
@@ -556,20 +556,14 @@ const Resources = () => {
 
                 {/* Resources Content Column */}
                 <div className={`w-full md:w-2/3 lg:w-3/4 min-w-0 ${!showSubjects || isMobile ? "block" : "hidden md:block"}`}>
-                    {!selectedYear ? (
-                        <div className="flex flex-col items-center justify-center h-64 border border-primary/20 rounded-lg text-gray-500">
-                            <FileText className="h-12 w-12 mb-2 opacity-50" />
-                            <p>Select an academic year or search for a subject</p>
-                        </div>
-                    ) : !selectedCourse ? (
-                        <div className="flex flex-col items-center justify-center h-64 border border-primary/20 rounded-lg text-gray-500">
-                            <FileText className="h-12 w-12 mb-2 opacity-50" />
-                            <p>Select a course to view resources</p>
-                        </div>
-                    ) : !selectedSubject ? (
-                        <div className="flex flex-col items-center justify-center h-64 border border-primary/20 rounded-lg text-gray-500 px-4 text-center">
-                            <FileText className="h-12 w-12 mb-2 opacity-50" />
-                            <p className="mt-2">Select a subject from the left panel to view available resources</p>
+                    {!selectedSubject || !selectedCourse || !selectedYear ? (
+                        <div className="portal-panel flex h-64 flex-col items-center justify-center gap-3 px-4 text-center">
+                            <span className="portal-icon"><FileText className="size-5" /></span>
+                            <p className="text-sm text-muted-foreground">
+                                {!selectedYear ? "Select an academic year or search for a subject"
+                                    : !selectedCourse ? "Select a course to view resources"
+                                    : "Select a subject to view resources"}
+                            </p>
                         </div>
                     ) : (
                         <div className="min-w-0">
@@ -617,7 +611,7 @@ const Resources = () => {
                                                             onClick={() => setSelectedExamType(exam.value)}
                                                             className={`flex min-h-24 flex-col items-start justify-between rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:p-4 ${
                                                                 isSelected
-                                                                    ? "border-university-700 bg-university-700/5 ring-1 ring-university-700"
+                                                                    ? "border-blue-300/60 bg-blue-400/10 ring-1 ring-blue-300/60"
                                                                     : "border-border bg-card hover:border-university-700/50 hover:bg-muted/50"
                                                             }`}
                                                         >
@@ -747,7 +741,7 @@ const Resources = () => {
                         <span>Preview Resource</span>
                     </DialogTitle>
                     <DialogWindowClose
-                        className="bg-red-500 hover:bg-red-600 text-white p-1 rounded"
+                        className="bg-destructive hover:bg-red-200 text-destructive-foreground p-1 rounded"
                         position="top-left"
                         title="Close preview"
                     />

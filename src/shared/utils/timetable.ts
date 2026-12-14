@@ -32,3 +32,13 @@ export function formatCountdown(secs: number): string {
     .filter(Boolean)
     .join(" ");
 }
+
+export function formatCourseName(name: string) {
+  if (name !== name.toUpperCase()) return name;
+  return name.replace(/\b[A-Z]+\b/g, (word, offset) => {
+    if (offset && /^(AND|OF|IN|THE|TO|FOR|WITH)$/.test(word)) return word.toLowerCase();
+    if (word === "DEVOPS") return "DevOps";
+    if (/^(AI|ML|IT|II|III|IV|VI|VII|VIII|SQL|IOT|CSS|NLP|API|AWS|VLSI|RHCSA|HTML|DBMS|OOPS)$/.test(word)) return word;
+    return word[0] + word.slice(1).toLowerCase();
+  });
+}

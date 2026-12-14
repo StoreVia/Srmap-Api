@@ -1,69 +1,33 @@
-import { useMemo } from "react";
-import { TIME_SLOTS, parseSubject, parseTime } from "@/shared/utils/timetable";
+import { useEffect, useState } from "react";
+import { ALL_DAYS, TIME_SLOTS, parseSubject, parseTime } from "@/shared/utils/timetable";
+import type { TimetableEntry } from "@/types/context/studentContext";
 
-type TimetableEntry = { day: string; subjects: string[] };
+function currentMinute() {
+  return Math.floor(Date.now() / 60000);
+}
 
-type ClassInfo = {
-  code: string;
-  name: string;
-  venue: string;
-  timeSlot: string;
-  day: string;
-  endsAt: number;
-  startsAt: number;
-} | null;
+export function useCurrentClass(timetable: TimetableEntry[], names: Record<string, string>) {
+  const [minute, setMinute] = useState(currentMinute);
 
-export const useCurrentClass = (
-  timetable: TimetableEntry[],
-  currentDay: string,
-  subjectCodeToName: Record<string, string>,
-  isWeekend: boolean
-): { ongoingClass: ClassInfo; upcomingClass: ClassInfo } => {
-  return useMemo(() => {
-    if (isWeekend) return { ongoingClass: null, upcomingClass: null };
+  useEffect(() => {
+    const timer = setTimeout(() => setMinute(currentMinute()), (minute + 1) * 60000 - Date.now());
+    return () => clearTimeout(timer);
+  }, [minute]);
 
-    const now = new Date();
-    const minsNow = now.getHours() * 60 + now.getMinutes();
-    const dayData = timetable.find((t) => t.day === currentDay);
+  const now = new Date(minute * 60000);
+  const currentDay = ALL_DAYS[now.getDay()];
+  const minsNow = now.getHours() * 60 + now.getMinutes();
+  const row = timetable.find(entry => entry.day === currentDay);
 
-    let ongoingClass: ClassInfo = null;
-    let upcomingClass: ClassInfo = null;
+  const classes = TIME_SLOTS.flatMap((timeSlot, i) => {
+    const { code, venue } = parseSubject(row?.subjects[i] || "");
+    if (!code) return [];
+    const [startsAt, endsAt] = timeSlot.split("-").map(parseTime);
+    return [{ code, name: names[code], venue, timeSlot, startsAt, endsAt }];
+  });
 
-    if (dayData) {
-      for (let i = 0; i < TIME_SLOTS.length; i++) {
-        const [startStr, endStr] = TIME_SLOTS[i].split("-");
-        const start = parseTime(startStr);
-        const end = parseTime(endStr);
-        const { code, venue } = parseSubject(dayData.subjects[i]);
-
-        if (!code) continue;
-
-        if (minsNow >= start && minsNow < end && !ongoingClass) {
-          ongoingClass = {
-            code,
-            name: subjectCodeToName[code],
-            venue,
-            timeSlot: TIME_SLOTS[i],
-            day: currentDay,
-            endsAt: end,
-            startsAt: start,
-          };
-        }
-
-        if (start > minsNow && !upcomingClass) {
-          upcomingClass = {
-            code,
-            name: subjectCodeToName[code],
-            venue,
-            timeSlot: TIME_SLOTS[i],
-            day: currentDay,
-            endsAt: end,
-            startsAt: start,
-          };
-        }
-      }
-    }
-
-    return { ongoingClass, upcomingClass };
-  }, [timetable, currentDay, subjectCodeToName, isWeekend]);
-};
+  return {
+    ongoingClass: classes.find(lesson => lesson.startsAt <= minsNow && minsNow < lesson.endsAt),
+    upcomingClass: classes.find(lesson => lesson.startsAt > minsNow),
+  };
+}

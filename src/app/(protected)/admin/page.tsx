@@ -308,7 +308,7 @@ export default function AdminPage() {
           description={warningBox.description}
           warning={warningBox.warning}
           buttonName="Confirm reset"
-          buttonTheme="bg-red-600 hover:bg-red-700 text-white"
+          buttonTheme="bg-destructive hover:bg-red-200 text-destructive-foreground"
           onCancel={() => setWarningBox((current) => ({ ...current, open: false }))}
           onConfirm={() => {
             const action = warningBox.onConfirm;

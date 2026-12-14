@@ -6,11 +6,10 @@ import ErrorFallBack from "./error";
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "@/context/AuthContext";
-import { ThemeProvider } from "@/context/ThemeContext";
 import ErrorBoundary from "@/components/utils/ErrorBoundary";
 import { StudentDataProvider } from "@/context/StudentContext";
+import ServiceWorkerUpdates from "@/components/client/utils/ServiceWorkerUpdates";
 import ProgressBar from "@/components/client/utils/PageProgress";
-import SplashScreen from "@/components/client/loading/SplashScreen";
 import { LocalStorageProvider } from "@/context/LocalStorageContext";
 import GoogleAnalytics from "@/components/client/analytics/GoogleAnalytics";
 
@@ -142,7 +141,7 @@ const sitelinksJsonLd = [
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html className="dark" lang="en" suppressHydrationWarning>
       <head>
         <link rel="manifest" href="/manifest.json" crossOrigin="use-credentials" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon" />
@@ -152,19 +151,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
+        <ServiceWorkerUpdates />
         <GoogleAnalytics />
         <LocalStorageProvider>
           <AuthProvider>
             <StudentDataProvider>
-              <ThemeProvider>
-                <ErrorBoundary fallback={<ErrorFallBack />}>
-                  <Suspense fallback={<SplashScreen />}>
-                    <ProgressBar />
-                    {children}
-                  </Suspense>
-                  <Toaster />
-                </ErrorBoundary>
-              </ThemeProvider>
+              <ErrorBoundary fallback={<ErrorFallBack />}>
+                <Suspense fallback={null}>
+                  <ProgressBar />
+                </Suspense>
+                {children}
+                <Toaster />
+              </ErrorBoundary>
             </StudentDataProvider>
           </AuthProvider>
         </LocalStorageProvider>

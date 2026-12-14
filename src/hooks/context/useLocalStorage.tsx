@@ -1,15 +1,14 @@
 "use client";
-import type { Theme } from "@/context/ThemeContext";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export const DEFAULT_STORAGE = {
   settings: {
-    theme: "dark" as Theme,
     showSidebar: true,
     timeTableViewMode: "old",
     attendanceSortOption: "default",
     feedbackExplanationSeen: false,
     sidebarTutorialDone: false,
+    facultyGuidelinesByAccount: {},
     mobileNavigationLayout: "single" as "single" | "double" | "mini" | "sidebar",
     startupPage: "default" as "default" | "attendance" | "timetable",
   },
@@ -65,6 +64,21 @@ export default function useLocalStorage<T extends StorageType>(key: T) {
       persistData(DEFAULT_STORAGE[key]);
     }
   }, [key, persistData]);
+
+  useEffect(() => {
+    if (key !== "profile") return;
+    const syncAccounts = (event: StorageEvent) => {
+      if (event.storageArea !== localStorage || (event.key !== key && event.key !== null)) return;
+      try {
+        const profile = event.newValue ? JSON.parse(event.newValue) : {};
+        setData({ ...DEFAULT_STORAGE.profile, ...profile });
+      } catch {
+        setData(DEFAULT_STORAGE[key]);
+      }
+    };
+    window.addEventListener("storage", syncAccounts);
+    return () => window.removeEventListener("storage", syncAccounts);
+  }, [key]);
 
   const set = useCallback((newData: StorageData[T]) => {
     setData(newData);

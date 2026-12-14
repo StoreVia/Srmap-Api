@@ -2,11 +2,11 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import API from "@/lib/api/axiosClient";
-import SessionCard from "@/components/utils/SessionCard";
+import { SessionPrompt } from "@/components/utils/SessionCard";
 import { useToast } from "@/hooks/utils/useToast";
 import { Button } from "@/components/ui/button";
 import { useSessionValidator } from "@/hooks/auth/useSessionValidator";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AlertCircle, Calendar, ChevronDown, RefreshCw } from "lucide-react";
 
 interface SemesterItem {
@@ -179,21 +179,13 @@ const PastInternalsPage: React.FC = () => {
             <RefreshCw
               className={isLoadingSemesters || isLoadingRows ? "h-4 w-4 animate-spin" : "h-4 w-4"}
             />
-            Refetch
+            Refresh
           </Button>
         )}
       </div>
 
       {!sessionValid && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Session Required</CardTitle>
-            <CardDescription>Initiate a session to view past internals</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <SessionCard />
-          </CardContent>
-        </Card>
+        <SessionPrompt description="Start a session to view your past internals." />
       )}
 
       {error && sessionValid && (

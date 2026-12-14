@@ -16,8 +16,7 @@ export async function POST(req: NextRequest) {
         return paramatersNotMatched();
     }
 
-    const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for") || undefined;
-    const turnstileResult = await verifyTurnstileToken(turnstileToken || "", ip);
+    const turnstileResult = await verifyTurnstileToken(turnstileToken, req.headers);
     if (!turnstileResult.success) {
         return errorResponse(turnstileResult.error || "Verification failed", {}, 403);
     }

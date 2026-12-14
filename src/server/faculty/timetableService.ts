@@ -1,8 +1,9 @@
+import { formatFacultyName } from "@/shared/utils/faculty";
 import { useMongo, useSecondaryMongo } from "@/lib/database/useMongo";
 import { getFacultyCabin } from "@/server/faculty/faculty";
 import { FacultyTimetableRecord, FacultyTimetableSlotEntry, FacultyTimetableMeta, FacultyTimetableProgressState } from "@/types/faculty";
 
-let timetableProgressState: FacultyTimetableProgressState = {
+const emptyProgress: FacultyTimetableProgressState = {
   inProgress: false,
   stage: "idle",
   total: 0,
@@ -13,6 +14,21 @@ let timetableProgressState: FacultyTimetableProgressState = {
   count: 0,
   totalClasses: 0
 };
+
+let timetableProgressState = { ...emptyProgress };
+
+export async function resetFacultyTimetables() {
+  if (timetableProgressState.inProgress) return null;
+  updateTimetableProgress({ inProgress: true, currentTarget: "Resetting faculty timetables" });
+  try {
+    const db = (await useSecondaryMongo()).db("faculty");
+    const result = await db.collection("faculty_timetables").deleteMany({});
+    await db.collection("scrape_state").deleteOne({ key: "faculty_timetables_meta" });
+    return result.deletedCount;
+  } finally {
+    timetableProgressState = { ...emptyProgress };
+  }
+}
 
 export function getFacultyTimetableProgress(): FacultyTimetableProgressState {
   return { ...timetableProgressState };
@@ -502,12 +518,7 @@ export async function matchFacultyProfiles(names: string[]) {
 
     if (bestScore >= 0.5 && bestFaculty && !addedSlugs.has(bestFaculty.slug)) {
       addedSlugs.add(bestFaculty.slug);
-      let name = bestFaculty.name || "";
-      const half = name.length / 2;
-      if (name.length % 2 === 0 && name.slice(0, half) === name.slice(half)) {
-        name = name.slice(0, half);
-      }
-      name = name.replace(/^(Prof\.|Dr\.)([^\s])/i, "$1 $2");
+      const name = formatFacultyName(bestFaculty.name);
       results.push({ ...bestFaculty, name });
     }
   }

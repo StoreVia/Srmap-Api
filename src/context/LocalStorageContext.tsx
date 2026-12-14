@@ -1,22 +1,21 @@
 "use client";
+import { ALLOWED_SYNC_KEYS } from "@/shared/utils/syncedSettings";
 import API from "@/lib/api/axiosClient";
-import { Themes } from "@/context/ThemeContext";
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import useLocalStorage, { DEFAULT_STORAGE, StorageType, StorageData } from '@/hooks/context/useLocalStorage';
 
+export const MAX_ACCOUNTS = 10;
+
 export type StoredAccount = StorageData["profile"]["accounts"][number];
 
-export const ALLOWED_SYNC_KEYS = [
-  "theme",
-  "showSidebar",
-  "timeTableViewMode",
-  "attendanceSortOption",
-  "sidebarTutorialDone",
-  "mobileNavigationLayout",
-  "startupPage",
-] as const;
-
-export type SyncedSettingsKey = typeof ALLOWED_SYNC_KEYS[number];
+function mergeSettings(current: StorageData["settings"], patch: Partial<StorageData["settings"]>, account: string) {
+  const { facultyGuidelinesSeen, ...settings } = patch;
+  const next = { ...current, ...settings };
+  if (facultyGuidelinesSeen === true) {
+    next.facultyGuidelinesByAccount = { ...current.facultyGuidelinesByAccount, [account]: true };
+  }
+  return next;
+}
 
 type LocalStorageContextValue = {
   settings: StorageData['settings'];
@@ -40,7 +39,6 @@ type LocalStorageContextValue = {
   removeAccount: (accountId: string) => void;
 
   useStorage: <T extends StorageType>(key: T) => ReturnType<typeof useLocalStorage<T>>;
-  cycleTheme: () => void;
   ready: boolean;
 };
 
@@ -58,8 +56,12 @@ export const LocalStorageProvider: React.FC<React.PropsWithChildren<unknown>> = 
   const normalizedAccounts = Array.isArray(profile.accounts) ? profile.accounts : [];
   const activeAccount = normalizedAccounts.find((a) => a.id === profile.activeAccountId) || null;
 
+  const accountKey = profile.activeAccountId || profile.username || "guest";
+
   const fetchSyncData = useCallback(async () => {
     try {
+      const stored = JSON.parse(localStorage.getItem("profile") || "{}");
+      const account = stored.activeAccountId || stored.username;
       const response = await API.get("/sync");
       if (response.data?.success) {
         if (Array.isArray(response.data.notifications)) {
@@ -78,21 +80,7 @@ export const LocalStorageProvider: React.FC<React.PropsWithChildren<unknown>> = 
           });
 
           if (hasChanges) {
-            settingsStorage.update((prev) => {
-              const next = { ...prev, ...updatesNeeded };
-              try {
-                if (typeof window !== "undefined") {
-                  localStorage.setItem("settings", JSON.stringify(next));
-                }
-              } catch {}
-              return next;
-            });
-
-            if (dbSettings.theme) {
-              const classList = document.documentElement.classList;
-              classList.remove("light", "dark");
-              classList.add(dbSettings.theme);
-            }
+            settingsStorage.update(prev => mergeSettings(prev, updatesNeeded, account || "guest"));
           }
         }
       }
@@ -124,18 +112,13 @@ export const LocalStorageProvider: React.FC<React.PropsWithChildren<unknown>> = 
   const updateSettings = useCallback(
     (patch: Partial<StorageData['settings']> | ((s: StorageData['settings']) => StorageData['settings'])) => {
       settingsStorage.update((prev) => {
-        const next = typeof patch === "function" ? patch(prev) : { ...prev, ...patch };
-        const patchObj = typeof patch === "function" ? next : patch;
-
-        if (next.theme) {
-          const classList = document.documentElement.classList;
-          classList.remove("light", "dark");
-          classList.add(next.theme);
-        }
+        const patchObj = typeof patch === "function" ? patch(prev) : patch;
+        const next = mergeSettings(prev, patchObj, accountKey);
 
         const syncPayload: Record<string, any> = {};
         let hasSyncedKey = false;
         ALLOWED_SYNC_KEYS.forEach((k) => {
+          if (k === "facultyGuidelinesSeen" && accountKey === "guest") return;
           if (k in patchObj && patchObj[k] !== undefined) {
             syncPayload[k] = patchObj[k];
             hasSyncedKey = true;
@@ -153,25 +136,8 @@ export const LocalStorageProvider: React.FC<React.PropsWithChildren<unknown>> = 
         return next;
       });
     },
-    [settingsStorage]
+    [settingsStorage, accountKey]
   );
-
-  const cycleTheme = () => {
-    const themes = Themes;
-    const current = settingsStorage.data.theme;
-    const currentIndex = themes.indexOf(current as (typeof themes)[number]);
-    const nextTheme = themes[(currentIndex + 1) % themes.length];
-    updateSettings({ theme: nextTheme });
-  };
-
-  useEffect(() => {
-    const { theme } = settingsStorage.data;
-    if (theme) {
-      const classList = document.documentElement.classList;
-      classList.remove("light", "dark");
-      classList.add(theme);
-    }
-  }, [settingsStorage.data.theme]);
 
   useEffect(() => {
     const hasAccounts = normalizedAccounts.length > 0;
@@ -229,7 +195,8 @@ export const LocalStorageProvider: React.FC<React.PropsWithChildren<unknown>> = 
     if (!activeAccount) return;
     profileStorage.update((prev) => {
       const accounts = Array.isArray(prev.accounts) ? prev.accounts : [];
-      const idx = accounts.findIndex((a) => a.id === prev.activeAccountId);
+      if (prev.activeAccountId !== activeAccount.id) return prev;
+      const idx = accounts.findIndex((a) => a.id === activeAccount.id);
       if (idx < 0) return prev;
       const current = accounts[idx];
       const next = typeof patch === "function" ? patch(current) : { ...current, ...patch };
@@ -275,8 +242,8 @@ export const LocalStorageProvider: React.FC<React.PropsWithChildren<unknown>> = 
       const accounts = Array.isArray(prev.accounts) ? prev.accounts : [];
       const index = accounts.findIndex((a) => a.id === account.id);
       const alreadyExists = index >= 0;
-      if (!alreadyExists && accounts.length >= 5) {
-        result = { ok: false, message: "You can only add up to 5 accounts." };
+      if (!alreadyExists && accounts.length >= MAX_ACCOUNTS) {
+        result = { ok: false, message: `You can save up to ${MAX_ACCOUNTS} accounts.` };
         return prev;
       }
 
@@ -334,7 +301,11 @@ export const LocalStorageProvider: React.FC<React.PropsWithChildren<unknown>> = 
   };
 
   const value: LocalStorageContextValue = {
-    settings: { ...DEFAULT_STORAGE.settings, ...settingsStorage.data },
+    settings: {
+      ...DEFAULT_STORAGE.settings,
+      ...settingsStorage.data,
+      facultyGuidelinesSeen: settingsStorage.data.facultyGuidelinesByAccount?.[accountKey] === true,
+    },
     setSettings: settingsStorage.set,
     updateSettings,
     removeSettings: settingsStorage.remove,
@@ -355,7 +326,6 @@ export const LocalStorageProvider: React.FC<React.PropsWithChildren<unknown>> = 
     removeAccount,
 
     useStorage: useLocalStorage,
-    cycleTheme,
     ready
   };
 

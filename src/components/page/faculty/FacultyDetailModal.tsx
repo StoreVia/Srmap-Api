@@ -1,4 +1,5 @@
 "use client";
+import { formatFacultyName } from "@/shared/utils/faculty";
 import React, { useState, useEffect } from "react";
 import API from "@/lib/api/axiosClient";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogWindowClose } from "@/components/ui/dialog";
@@ -89,17 +90,7 @@ export function FacultyDetailModal({
     }
   };
 
-  const cleanName = (name: string) => {
-    if (!name) return "";
-    let n = name.trim();
-    const half = n.length / 2;
-    if (n.length % 2 === 0 && n.slice(0, half) === n.slice(half)) {
-      n = n.slice(0, half);
-    }
-    return n.replace(/^(Prof\.|Dr\.)([^\s])/i, "$1 $2");
-  };
-
-  const displayName = cleanName(faculty.name);
+  const displayName = formatFacultyName(faculty.name);
   const displayImage = faculty.imageUrl || "https://www.srmap.edu.in/wp-content/uploads/2025/03/Faculty-Fallback_1.png";
   const details = { ...(faculty.details || {}), ...loadedDetails };
 
@@ -325,7 +316,7 @@ export function FacultyDetailModal({
               )}
               {faculty.officeLocation && (
                 <div className="flex items-center gap-1.5 text-foreground">
-                  <MapPin className="w-3.5 h-3.5 text-red-500" />
+                  <MapPin className="w-3.5 h-3.5 text-muted-foreground" />
                   <span>Cabin: {faculty.officeLocation}</span>
                 </div>
               )}

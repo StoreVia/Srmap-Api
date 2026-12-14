@@ -488,7 +488,7 @@ export function ResourceEditor() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className={`h-6 w-6 p-0 text-red-500 hover:text-red-700 ${
+                        className={`h-6 w-6 p-0 text-destructive hover:text-red-200 ${
                           isSelected ? "hover:bg-primary-foreground/20" : ""
                         }`}
                         onClick={() => openDeleteCourse(course)}
@@ -582,7 +582,7 @@ export function ResourceEditor() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="h-6 w-6 p-0 text-destructive/80 hover:text-destructive"
+                            className="h-6 w-6 p-0 text-destructive hover:text-red-200"
                             onClick={() => openDeleteSubject(subject)}
                           >
                             <Trash2 className="h-3 w-3" />
@@ -805,7 +805,7 @@ export function ResourceEditor() {
         <DialogContent className="max-w-5xl w-full h-[80vh] p-0 overflow-hidden">
           <DialogTitle className="sr-only">Preview Resource</DialogTitle>
           <DialogWindowClose
-            className="bg-red-500 hover:bg-red-600 text-white p-1 rounded"
+            className="bg-destructive hover:bg-red-200 text-destructive-foreground p-1 rounded"
             position="top-left"
             title="Close preview"
           />

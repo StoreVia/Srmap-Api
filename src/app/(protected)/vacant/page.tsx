@@ -120,7 +120,7 @@ export default function VacantPage() {
         <Card className="border-amber-300 bg-amber-50/70 dark:border-amber-900 dark:bg-amber-950/30">
           <CardContent className="flex min-h-56 flex-col items-center justify-center px-6 py-10 text-center">
             <DoorClosed className="mb-4 h-11 w-11 text-amber-700 dark:text-amber-400" />
-            <h2 className="text-lg font-semibold text-amber-950 dark:text-amber-100">Vacant Classes is not available yet</h2>
+            <h2 className="text-lg font-semibold text-amber-950 dark:text-amber-100">Room availability is not available yet</h2>
             <p className="mt-2 max-w-md text-sm text-amber-900/80 dark:text-amber-200/80">
               We need at least {availability.minimumRequired} collected timetables to provide reliable classroom availability.
             </p>
@@ -130,9 +130,9 @@ export default function VacantPage() {
           </CardContent>
         </Card>
       ) : error ? (
-        <div className="text-center text-red-500 py-10">{error}</div>
+        <div className="text-center text-destructive py-10">{error}</div>
       ) : floors.length === 0 && !loading ? (
-        <div className="flex flex-col items-center justify-center h-48 border border-dashed rounded-lg text-gray-500">
+        <div className="flex flex-col items-center justify-center h-48 portal-panel text-muted-foreground">
           <DoorClosed className="h-10 w-10 mb-2 opacity-50" />
           <p>No empty classrooms found</p>
         </div>
@@ -171,9 +171,9 @@ export default function VacantPage() {
         </Tabs>
       )}
 
-      <Card className="border-red-300 bg-red-50/60 dark:bg-red-900/20">
-        <CardContent className="py-3 text-sm text-red-800 dark:text-red-300">
-          This feature relies on the availability and volume of collected timetables. therefore, 100% accuracy cannot be guaranteed.
+      <Card className="bg-card border-white/10">
+        <CardContent className="py-3 text-sm text-muted-foreground">
+          Room availability is estimated from collected timetables and may be incomplete.
         </CardContent>
       </Card>
     </div>

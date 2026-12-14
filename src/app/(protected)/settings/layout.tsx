@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Settings",
-  description: "Manage your SRMAP API account settings, preferences, theme, startup page, and notification options.",
+  description: "Manage your SRMAP API account settings, preferences, startup page, and notification options.",
   alternates: {
     canonical: "https://srmapi.mrpan.in/settings",
   },

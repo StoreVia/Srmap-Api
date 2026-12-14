@@ -355,7 +355,7 @@ export function MultiDateSelectDialog({
                     </span>
                   )}
                   {simulationSummary.totalMissedClasses > 0 && (
-                    <span className="text-red-500">
+                    <span className="text-destructive">
                       +{simulationSummary.totalMissedClasses} Absent
                     </span>
                   )}
@@ -391,7 +391,7 @@ function SubjectAttendanceItem({ subject }: { subject: SubjectSimulationResult }
   const hasChanges = subject.missedClasses > 0 || subject.attendedClasses > 0;
   const pctColor =
     subject.simulatedPercentage < 75
-      ? "text-red-500"
+      ? "text-destructive"
       : subject.simulatedPercentage <= 80
       ? "text-amber-500"
       : "text-blue-500";
@@ -443,7 +443,7 @@ function SubjectAttendanceItem({ subject }: { subject: SubjectSimulationResult }
             <div
               className={cn(
                 "text-[11px] font-semibold",
-                subject.percentageDiff > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-500"
+                subject.percentageDiff > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"
               )}
             >
               {subject.percentageDiff > 0 ? `+${subject.percentageDiff}%` : `${subject.percentageDiff}%`}
@@ -461,7 +461,7 @@ function SubjectAttendanceItem({ subject }: { subject: SubjectSimulationResult }
         </span>
 
         {subject.classesNeeded > 0 ? (
-          <span className="text-red-600 dark:text-red-400 font-medium flex items-center gap-1">
+          <span className="text-destructive font-medium flex items-center gap-1">
             <ShieldAlert className="w-3 h-3 shrink-0" />
             Attend {subject.classesNeeded} to reach 75%
           </span>

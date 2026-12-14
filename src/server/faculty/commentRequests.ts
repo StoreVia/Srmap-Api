@@ -1,0 +1,82 @@
+import { NextRequest, NextResponse } from "next/server";
+import { errorResponse, requireAuthResponse } from "@/server/utils/functions";
+import {
+  COMMENT_LIMIT,
+  REPLY_LIMIT,
+  isCommentId,
+  isValidToken,
+  normalizeCommentContent,
+} from "@/validators/faculty/comments";
+import { createComment, createReply, listComments, listReplies, resolveFaculty } from "./comments";
+
+interface CommentParams {
+  id: string;
+  commentId?: string;
+}
+
+export async function readCommentBody(req: NextRequest, maxBytes = 8192) {
+  const tooLarge = () => errorResponse("Request is too large", {}, 413);
+  if (Number(req.headers.get("content-length")) > maxBytes) return tooLarge();
+  const raw = await req.text();
+  if (Buffer.byteLength(raw) > maxBytes) return tooLarge();
+  try {
+    const body: unknown = JSON.parse(raw);
+    if (body && typeof body === "object" && !Array.isArray(body)) return body as Record<string, unknown>;
+  } catch {}
+  return errorResponse("Invalid request body");
+}
+
+export async function getComments(req: NextRequest, { id, commentId }: CommentParams) {
+  const { searchParams } = req.nextUrl;
+  const size = Number(searchParams.get("limit"));
+  const limit = Number.isInteger(size) && size > 0 ? Math.min(size, 20) : 20;
+  const cursor = searchParams.get("cursor");
+  const voter = req.headers.get("x-anonymous-voter");
+  const author = req.headers.get("x-anonymous-author");
+  if (cursor && !isCommentId(cursor)) return errorResponse("Invalid page cursor");
+  if ((voter && !isValidToken(voter)) || (author && !isValidToken(author))) {
+    return errorResponse("Invalid anonymous token");
+  }
+
+  try {
+    const faculty = await resolveFaculty(id);
+    if (!faculty) return errorResponse("Faculty not found", {}, 404);
+    const data = commentId
+      ? await listReplies(faculty.facultyId, commentId, limit, cursor, voter || undefined)
+      : await listComments(faculty.facultyId, limit, cursor, voter || undefined, author || undefined);
+    if (!data) return errorResponse("Comment not found", {}, 404);
+    return NextResponse.json({ success: true, data }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch {
+    return errorResponse("Could not load comments", {}, 500);
+  }
+}
+
+export async function postComment(req: NextRequest, { id, commentId }: CommentParams) {
+  const auth = await requireAuthResponse(req);
+  if (auth instanceof NextResponse) return auth;
+  const author = req.headers.get("x-anonymous-author");
+  if (!isValidToken(author)) return errorResponse("Invalid anonymous author token");
+
+  try {
+    const body = await readCommentBody(req);
+    if (body instanceof NextResponse) return body;
+    const limit = commentId ? REPLY_LIMIT : COMMENT_LIMIT;
+    const content = normalizeCommentContent(body.content, limit);
+    if (!content) return errorResponse("Enter between 1 and " + limit + " characters.");
+    const faculty = await resolveFaculty(id);
+    if (!faculty) return errorResponse("Faculty not found", {}, 404);
+
+    if (commentId) {
+      const result = await createReply(faculty.facultyId, commentId, content, author);
+      if (!result) return errorResponse("Comment not found", {}, 404);
+      if (result.ownComment) return errorResponse("You cannot reply to your own comment", {}, 403);
+      return NextResponse.json({ success: true, data: result.reply }, { status: 201 });
+    }
+
+    const data = await createComment(faculty.facultyId, content, author);
+    if (!data) return errorResponse("You already commented on this faculty member from this browser.", {}, 409);
+    return NextResponse.json({ success: true, data }, { status: 201 });
+  } catch {
+    return errorResponse("Could not post your message", {}, 500);
+  }
+}

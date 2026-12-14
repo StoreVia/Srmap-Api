@@ -1,0 +1,226 @@
+import { useMemo, useState } from "react";
+import { AlertCircle, Building2, Globe2, RefreshCw, Search, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useInternalsComparison } from "@/hooks/exams/useInternalsComparison";
+import { SubjectStatisticsDialog, formatMark } from "./SubjectStatisticsDialog";
+import { SectionPicker } from "./SectionPicker";
+import type { SubjectStatistics } from "@/types/internals";
+
+type Mode = "campus" | "your-section" | "sections";
+
+// CSE302, CSE 302 and CSE-302 all match the same course.
+const courseKey = (value: string) => value.toUpperCase().replace(/[\s-]/g, "");
+
+export default function InternalsComparison({ sessionId }: { sessionId: string }) {
+  const { data, request, loading, error, syncing, syncError, choose, refresh } = useInternalsComparison(sessionId);
+  const [mode, setMode] = useState<Mode>("campus");
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const [courseSearch, setCourseSearch] = useState("");
+  const [selectedSubject, setSelectedSubject] = useState<SubjectStatistics | null>(null);
+  const ownSection = data?.sections.find((option) => option.section === data.section);
+  // Preselect the student's own section until they pick something else.
+  const selectedSections = picked ?? (ownSection ? [ownSection.section] : []);
+  const busy = loading || syncing;
+
+  const chooseMode = (next: Mode) => {
+    setMode(next);
+    if (next === "campus") void choose({ scope: "campus" });
+    if (next === "your-section" && ownSection) void choose({ scope: "section", section: ownSection.section });
+  };
+
+  const visibleSubjects = useMemo(() => {
+    if (!data) return [];
+    const query = courseKey(courseSearch.trim());
+    return [...data.stats.subjects]
+      .sort((a, b) => {
+        if (request.scope === "campus" && data.coursePrefix) {
+          const aPreferred = a.code.toUpperCase().startsWith(data.coursePrefix);
+          const bPreferred = b.code.toUpperCase().startsWith(data.coursePrefix);
+          if (aPreferred !== bPreferred) return aPreferred ? -1 : 1;
+        }
+        return a.code.localeCompare(b.code);
+      })
+      .filter((subject) => !query || courseKey(subject.code).includes(query));
+  }, [courseSearch, data, request.scope]);
+
+  const label = !data
+    ? ""
+    : request.scope === "campus"
+      ? "Campus-wide"
+      : [data.program, data.comparisonSections.length > 1 ? "Sections" : "Section", data.comparisonSections.join(", ")]
+          .filter(Boolean)
+          .join(" ");
+
+  return (
+    <section className="space-y-4">
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">Choose a comparison</CardTitle>
+          <p className="text-sm text-muted-foreground">
+            Marks sync in the background. Averages and ranges appear as soon as one student has shared a score,
+            so a group with a single contributor shows that student's score.
+          </p>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-2 sm:grid-cols-3">
+            <Button
+              variant={mode === "campus" ? "default" : "outline"}
+              aria-pressed={mode === "campus"}
+              onClick={() => chooseMode("campus")}
+              disabled={loading}
+            >
+              <Globe2 className="h-4 w-4" /> Campus
+            </Button>
+            <Button
+              variant={mode === "your-section" ? "default" : "outline"}
+              aria-pressed={mode === "your-section"}
+              onClick={() => chooseMode("your-section")}
+              disabled={loading || !ownSection}
+            >
+              <Users className="h-4 w-4" /> Your section
+            </Button>
+            <Button
+              variant={mode === "sections" ? "default" : "outline"}
+              aria-pressed={mode === "sections"}
+              onClick={() => chooseMode("sections")}
+              disabled={loading || !data?.sections.length}
+            >
+              <Building2 className="h-4 w-4" /> Sections
+            </Button>
+          </div>
+          {mode === "sections" && data && (
+            <SectionPicker
+              options={data.sections}
+              selected={selectedSections}
+              onChange={setPicked}
+              onCompare={() => void choose({ scope: "sections", sections: selectedSections })}
+              disabled={loading}
+            />
+          )}
+          <div className="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <div aria-live="polite" className="min-w-0">
+              {data && (
+                <>
+                  <p className="truncate font-medium">{label}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {data.semester} · {data.stats.reportingStudents} of {data.stats.studentCount} students
+                    reporting
+                  </p>
+                </>
+              )}
+              {syncing && (
+                <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <RefreshCw className="h-3 w-3 animate-spin" /> Syncing your latest marks…
+                </p>
+              )}
+            </div>
+            <Button variant="outline" size="sm" onClick={() => void refresh()} disabled={busy}>
+              <RefreshCw className={busy ? "h-4 w-4 animate-spin" : "h-4 w-4"} /> Refresh marks & averages
+            </Button>
+          </div>
+          {data?.isStale && !syncing && (
+            <p className="text-xs text-muted-foreground">
+              Newer marks have been shared since this comparison was calculated. Refresh to include them.
+            </p>
+          )}
+        </CardContent>
+      </Card>
+
+      {error && (
+        <Card className="border-destructive">
+          <CardContent className="flex items-center gap-2 pt-6 text-sm text-destructive">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            {error}
+          </CardContent>
+        </Card>
+      )}
+
+      {syncError && (
+        <Card className="border-amber-500/50">
+          <CardContent className="flex items-center gap-2 pt-6 text-sm text-amber-600 dark:text-amber-400">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            {syncError}
+          </CardContent>
+        </Card>
+      )}
+
+      {loading ? (
+        <Card>
+          <CardContent className="py-8 text-center text-sm text-muted-foreground">
+            <Skeleton className="h-6 w-full" />
+            <span className="sr-only">Loading comparison data…</span>
+          </CardContent>
+        </Card>
+      ) : (
+        data && (
+          <label className="relative block">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              type="search"
+              value={courseSearch}
+              onChange={(event) => setCourseSearch(event.target.value)}
+              placeholder="Search course code (e.g. CSE 302)"
+              aria-label="Search courses by course code"
+              className="h-10 w-full rounded-md border border-input bg-background pl-9 pr-3 text-sm"
+            />
+          </label>
+        )
+      )}
+
+      {!loading && data && visibleSubjects.length > 0 ? (
+        <div className="space-y-3">
+          <p className="px-1 text-xs text-muted-foreground">
+            {visibleSubjects.length} course{visibleSubjects.length === 1 ? "" : "s"}
+          </p>
+          {visibleSubjects.map((subject) => {
+            return (
+              <Card key={subject.code}>
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={() => setSelectedSubject(subject)}
+                  className="flex w-full items-center justify-between gap-4 p-4 text-left"
+                >
+                  <span className="min-w-0">
+                    <span className="block font-semibold">{subject.code}</span>
+                    <span className="block truncate text-sm text-muted-foreground">{subject.name}</span>
+                    <span className="mt-1 block text-xs text-muted-foreground">View component averages</span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-3">
+                    <span className="text-right">
+                      {subject.complete ? (
+                        <span className="block font-semibold">
+                          {formatMark(subject.average)} / {formatMark(subject.averageMax)}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">Awaiting scores</span>
+                      )}
+                      <span className="block text-xs text-muted-foreground">
+                        {subject.completeStudentCount}/{subject.participantCount} complete
+                      </span>
+                    </span>
+                  </span>
+                </button>
+              </Card>
+            );
+          })}
+        </div>
+      ) : !loading && data && !error ? (
+        <Card>
+          <CardContent className="py-8 text-center text-sm text-muted-foreground">
+            {data.stats.subjects.length === 0
+              ? "No internal marks are available for this comparison yet."
+              : "No course codes match your search."}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {selectedSubject && (
+        <SubjectStatisticsDialog subject={selectedSubject} onClose={() => setSelectedSubject(null)} />
+      )}
+    </section>
+  );
+}

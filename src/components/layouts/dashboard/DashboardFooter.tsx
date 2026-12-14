@@ -33,7 +33,7 @@ export const DashboardFooter: React.FC<DashboardFooterProps> = ({ isMobile }) =>
         </div>
 
         <p className="text-[11px] sm:text-xs text-muted-foreground/80">
-          Version 5.13.0 • Last updated: 05-Dec-2026
+          Version 6.0.0 • Last updated: 14-Dec-2026
         </p>
       </div>
     </footer>

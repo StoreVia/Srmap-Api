@@ -54,8 +54,9 @@ export default function FacultyAdminPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isTriggering, setIsTriggering] = useState(false);
   const [isGeneratingTimetables, setIsGeneratingTimetables] = useState(false);
-  const [isResettingRatings, setIsResettingRatings] = useState(false);
-  const [resetDialogOpen, setResetDialogOpen] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
+  const [resetTarget, setResetTarget] = useState<"ratings" | "timetables" | null>(null);
+  const resettingTimetables = resetTarget === "timetables";
 
   const fetchFacultyAdminData = useCallback(async () => {
     try {
@@ -145,26 +146,27 @@ export default function FacultyAdminPage() {
     }
   };
 
-  const handleResetRatings = async () => {
-    setIsResettingRatings(true);
+  const handleReset = async () => {
+    if (!resetTarget || isResetting) return;
+    setIsResetting(true);
     try {
-      const res = await API.post("/admin/faculty", { action: "reset-ratings" });
+      const res = await API.post("/admin/faculty", { action: `reset-${resetTarget}` });
       if (res.data?.success) {
         toast({
-          title: "Ratings Reset Complete",
-          description: res.data?.message || "Successfully reset faculty ratings."
+          title: resettingTimetables ? "Faculty timetables reset" : "Ratings reset",
+          description: res.data.message
         });
-        setResetDialogOpen(false);
+        setResetTarget(null);
         await fetchFacultyAdminData();
       }
     } catch (err: any) {
       toast({
         title: "Reset Failed",
-        description: err.response?.data?.message || "Failed to reset ratings",
+        description: err.response?.data?.message || `Failed to reset faculty ${resetTarget}.`,
         variant: "destructive"
       });
     } finally {
-      setIsResettingRatings(false);
+      setIsResetting(false);
     }
   };
 
@@ -192,9 +194,9 @@ export default function FacultyAdminPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setResetDialogOpen(true)}
-                disabled={isResettingRatings}
-                className="h-9 px-3 text-xs text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 dark:border-red-900/40 dark:text-red-400 dark:hover:bg-red-950/30 gap-1.5 font-medium transition-colors"
+                onClick={() => setResetTarget("ratings")}
+                disabled={isResetting}
+                className="h-9 px-3 text-xs text-destructive hover:text-red-200 hover:bg-red-50 border-red-200 dark:border-red-900/40 dark:text-red-400 dark:hover:bg-red-950/30 gap-1.5 font-medium transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Reset Ratings
@@ -232,7 +234,7 @@ export default function FacultyAdminPage() {
                   </>
                 ) : scraperProgress?.stage === "error" ? (
                   <>
-                    <AlertCircle className="w-3.5 h-3.5 text-red-500" />
+                    <AlertCircle className="w-3.5 h-3.5 text-destructive" />
                     Error
                   </>
                 ) : (
@@ -303,7 +305,7 @@ export default function FacultyAdminPage() {
           )}
 
           {scraperProgress?.error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 dark:bg-red-950/20 p-3 text-xs text-red-600 dark:text-red-400 flex items-center gap-2">
+            <div className="rounded-lg border border-red-200 bg-red-50 dark:bg-red-950/20 p-3 text-xs text-destructive flex items-center gap-2">
               <ShieldAlert className="w-4 h-4 flex-shrink-0" />
               <span>{scraperProgress.error}</span>
             </div>
@@ -318,24 +320,26 @@ export default function FacultyAdminPage() {
               <Calendar className="w-5 h-5 text-primary" />
               Faculty Timetables Generator
             </CardTitle>
-            <Button
-              onClick={handleGenerateTimetables}
-              disabled={isGeneratingTimetables || !!timetableProgress?.inProgress}
-              className="min-w-[190px] bg-white text-slate-900 border border-slate-200 hover:bg-slate-100 shadow-sm dark:bg-muted dark:text-foreground dark:border-border dark:hover:bg-muted/80 font-medium"
-              size="sm"
-            >
-              {(isGeneratingTimetables || timetableProgress?.inProgress) ? (
-                <>
-                  <RefreshCw className="w-3.5 h-3.5 mr-1.5 animate-spin text-slate-900 dark:text-foreground" />
-                  Generating...
-                </>
-              ) : (
-                <>
-                  <Calendar className="w-3.5 h-3.5 mr-1.5" />
-                  Generate Timetables
-                </>
-              )}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="portal-danger border-destructive/30 hover:bg-destructive/10 hover:text-red-200"
+                onClick={() => setResetTarget("timetables")}
+                disabled={isResetting || isGeneratingTimetables || !!timetableProgress?.inProgress}
+              >
+                <Trash2 /> Reset Faculty Timetables
+              </Button>
+              <Button
+                onClick={handleGenerateTimetables}
+                disabled={isGeneratingTimetables || !!timetableProgress?.inProgress || isResetting}
+                size="sm"
+              >
+                {isGeneratingTimetables || timetableProgress?.inProgress
+                  ? <><RefreshCw className="animate-spin" /> Working…</>
+                  : <><Calendar /> Generate Timetables</>}
+              </Button>
+            </div>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -367,7 +371,7 @@ export default function FacultyAdminPage() {
           )}
 
           {timetableProgress?.error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 dark:bg-red-950/20 p-3 text-xs text-red-600 dark:text-red-400 flex items-center gap-2">
+            <div className="rounded-lg border border-red-200 bg-red-50 dark:bg-red-950/20 p-3 text-xs text-destructive flex items-center gap-2">
               <ShieldAlert className="w-4 h-4 flex-shrink-0" />
               <span>{timetableProgress.error}</span>
             </div>
@@ -397,25 +401,29 @@ export default function FacultyAdminPage() {
         </CardContent>
       </Card>
 
-      <Dialog open={resetDialogOpen} onOpenChange={setResetDialogOpen}>
+      <Dialog open={!!resetTarget} onOpenChange={open => { if (!open && !isResetting) setResetTarget(null); }}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-destructive">
               <Trash2 className="w-5 h-5" />
-              Reset All Faculty Ratings?
+              {resettingTimetables ? "Reset faculty timetables?" : "Reset all faculty ratings?"}
             </DialogTitle>
             <DialogDescription className="space-y-2 pt-2 text-xs leading-relaxed">
-              <span className="block">
-                This action will permanently delete all student rating submissions and clear rating statistics across all faculty members in the database.
-              </span>
-              <span className="block font-medium text-foreground bg-muted p-2 rounded">
-                Current Records: {ratings?.totalRatings ?? 0} ratings across {ratings?.ratedFacultyCount ?? 0} faculty profiles.
-              </span>
+              {resettingTimetables ? (
+                <span className="block">
+                  This removes all generated faculty schedules and resets the generator totals.
+                  Collected student timetables and faculty ratings will stay intact.
+                </span>
+              ) : (
+                <span className="block">
+                  This permanently deletes all {ratings?.totalRatings ?? 0} ratings across {ratings?.ratedFacultyCount ?? 0} faculty profiles and clears their rating statistics.
+                </span>
+              )}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:gap-0 mt-2">
             <DialogClose asChild>
-              <Button type="button" variant="outline" size="sm" disabled={isResettingRatings}>
+              <Button type="button" variant="outline" size="sm" disabled={isResetting}>
                 Cancel
               </Button>
             </DialogClose>
@@ -423,10 +431,10 @@ export default function FacultyAdminPage() {
               type="button"
               variant="destructive"
               size="sm"
-              onClick={handleResetRatings}
-              disabled={isResettingRatings}
+              onClick={handleReset}
+              disabled={isResetting || (resettingTimetables && !!timetableProgress?.inProgress)}
             >
-              {isResettingRatings ? (
+              {isResetting ? (
                 <>
                   <RefreshCw className="w-3.5 h-3.5 mr-1.5 animate-spin" />
                   Resetting...

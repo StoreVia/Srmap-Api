@@ -1,24 +1,14 @@
 import { useMongo } from "@/lib/database/useMongo";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuthResponse, errorResponse } from "@/server/utils/functions";
-
-const ALLOWED_SYNC_KEYS = [
-  "theme",
-  "showSidebar",
-  "timeTableViewMode",
-  "attendanceSortOption",
-  "sidebarTutorialDone",
-  "mobileNavigationLayout",
-  "startupPage",
-] as const;
-
-type SyncedSettingsKey = typeof ALLOWED_SYNC_KEYS[number];
+import { ALLOWED_SYNC_KEYS, type SyncedSettingsKey } from "@/shared/utils/syncedSettings";
 
 function filterAllowedSettings(rawSettings: Record<string, any>): Partial<Record<SyncedSettingsKey, any>> {
   const filtered: Partial<Record<SyncedSettingsKey, any>> = {};
   if (!rawSettings || typeof rawSettings !== "object") return filtered;
 
   for (const key of ALLOWED_SYNC_KEYS) {
+    if (key === "facultyGuidelinesSeen" && rawSettings[key] !== true) continue;
     if (key in rawSettings && rawSettings[key] !== undefined) {
       if (key === "startupPage" && rawSettings[key] === "dashboard") {
         filtered[key] = "default";
@@ -98,12 +88,14 @@ export async function POST(req: NextRequest) {
     const finalSettings = { ...currentDbSettings, ...incomingSettings };
     if (finalSettings.startupPage === "dashboard") {
       finalSettings.startupPage = "default";
+      incomingSettings.startupPage = "default";
     }
 
-    if (Object.keys(incomingSettings).length > 0 || currentDbSettings.startupPage === "dashboard") {
+    if (Object.keys(incomingSettings).length > 0) {
+      const fields = Object.entries(incomingSettings).map(([key, value]) => [`settings.${key}`, value]);
       await userCol.updateOne(
         { username: existingUser?.username || username },
-        { $set: { settings: finalSettings } },
+        { $set: Object.fromEntries(fields) },
         { upsert: true }
       );
     }

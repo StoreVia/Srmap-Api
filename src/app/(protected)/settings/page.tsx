@@ -8,17 +8,16 @@ import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/utils/useToast";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
-import { useTheme } from "@/context/ThemeContext";
 import { Textarea } from "@/components/ui/textarea";
 import WarningPopup from "@/components/ui/warningBox";
 import FetchNewDataCard from "@/components/utils/FetchNewDataCard";
 import ReportIssue from "@/components/page/settings/ReportIssue";
-import { useLocalStorageContext } from "@/context/LocalStorageContext";
+import { MAX_ACCOUNTS, useLocalStorageContext } from "@/context/LocalStorageContext";
 import { useIsMobile } from "@/hooks/utils/useMobile";
 import { handleRegNumberChange } from "@/shared/utils/functions";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Turnstile } from "@/components/utils/Turnstile";
-import { Sun, Moon, Database, Lock, User, Calendar, Clock, Hash, Expand, Shrink, ChevronDown, ChevronUp, Trash2, Flag, LayoutDashboard, Fingerprint, CalendarDays, CheckSquare, Sunrise, Check, History } from "lucide-react";
+import { Database, Lock, User, Calendar, Clock, Hash, Expand, Shrink, ChevronDown, ChevronUp, Trash2, Flag, LayoutDashboard, Fingerprint, CalendarDays, CheckSquare, Sunrise, Check, History } from "lucide-react";
 
 const FIELD_META: Record<string, { label: string; icon: React.ReactNode; sensitive?: boolean }> = {
   username: { label: "Username", icon: <User className="h-3.5 w-3.5" /> },
@@ -70,6 +69,7 @@ function AttendanceRow({ entry }: { entry: { date: string; data: string } }) {
     <div className="border rounded-lg overflow-hidden">
       <button
         className="w-full flex items-center justify-between px-4 py-3 hover:bg-muted/60 transition-colors text-sm font-medium"
+        aria-expanded={open}
         onClick={() => setOpen(v => !v)}
       >
         <div className="flex items-center gap-2">
@@ -179,13 +179,14 @@ function AccordionRow({
   return (
     <div>
       <button
+        aria-expanded={open}
         onClick={() => setOpen(v => !v)}
-        className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors text-left"
+        className="w-full flex items-center gap-4 px-5 py-4 hover:bg-muted/50 transition-colors text-left"
       >
-        <span className="text-muted-foreground shrink-0">{icon}</span>
+        <span className="portal-icon">{icon}</span>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium text-foreground leading-none">{label}</p>
-          {sub && <p className="text-xs text-muted-foreground mt-0.5">{sub}</p>}
+          {sub && <p className="text-[13px] text-muted-foreground mt-1.5">{sub}</p>}
         </div>
         <ChevronDown className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
@@ -221,15 +222,15 @@ function ActionRow({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`w-full flex items-center gap-3 px-4 py-3 transition-colors text-left disabled:opacity-50 disabled:cursor-not-allowed ${destructive ? "hover:bg-destructive/8" : "hover:bg-muted/50"
+      className={`w-full flex items-center gap-4 px-5 py-4 transition-colors text-left disabled:opacity-50 disabled:cursor-not-allowed ${destructive ? "hover:bg-destructive/10" : "hover:bg-muted/50"
         }`}
     >
-      <span className={`shrink-0 ${destructive ? "text-red-600" : "text-muted-foreground"}`}>{icon}</span>
+      <span className={`portal-icon ${destructive ? "bg-destructive/10 text-destructive" : ""}`}>{icon}</span>
       <div className="flex-1 min-w-0">
-        <p className={`text-sm font-medium leading-none ${destructive ? "text-red-600" : "text-foreground"}`}>
+        <p className={`text-sm font-medium leading-none ${destructive ? "text-destructive" : "text-foreground"}`}>
           {loading && loadingLabel ? loadingLabel : label}
         </p>
-        {sub && <p className={`text-xs mt-0.5 ${destructive ? "text-red-600" : ""}`}>{sub}</p>}
+        {sub && <p className="text-[13px] mt-1.5 text-muted-foreground">{sub}</p>}
       </div>
     </button>
   );
@@ -238,8 +239,8 @@ function ActionRow({
 function SettingsCard({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground px-1">{label}</p>
-      <div className="rounded-xl border bg-card overflow-hidden divide-y divide-border">
+      <p className="mb-3 px-1 text-lg font-semibold tracking-tight">{label}</p>
+      <div className="portal-panel overflow-hidden divide-y divide-border">
         {children}
       </div>
     </div>
@@ -251,7 +252,6 @@ const SettingsContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { logout, login, isLoginLoading, accounts, activeAccountId, switchAccount } = useAuth();
-  const { theme, setTheme } = useTheme();
   const { settings, updateSettings, removeAccount } = useLocalStorageContext();
 
   const [showReportModal, setShowReportModal] = useState(false);
@@ -398,7 +398,7 @@ const SettingsContent = () => {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Delete Account</DialogTitle>
-            <DialogDescription>Please help us improve by telling us why you're deleting your account.</DialogDescription>
+            <DialogDescription>This removes your website account and comparison records. Ratings, public posts, votes and reports can remain. Your registration number and reason go to the team through Discord.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-2 py-4">
             <div className="grid gap-2">
@@ -439,7 +439,7 @@ const SettingsContent = () => {
               <Database className="h-5 w-5" />
               Your Data in Database
             </DialogTitle>
-            <DialogDescription>Exactly how your account is stored. Sensitive fields are encrypted end-to-end.</DialogDescription>
+            <DialogDescription><strong>Your dashboard cache, session ID and attendance history are encrypted on the server with a key derived from your password.</strong> The server uses the password in your access token to decrypt them. This view shows your main account record. Separate comparison and faculty records are stored outside it.</DialogDescription>
           </DialogHeader>
           <div className="py-2">
             {loadingDatabaseData ? (
@@ -463,7 +463,7 @@ const SettingsContent = () => {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Add Another Account</DialogTitle>
-            <DialogDescription>Sign in with another account. You can store up to 5 accounts.</DialogDescription>
+            <DialogDescription>Sign in with another account. You can save up to {MAX_ACCOUNTS} accounts in this browser.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 py-2">
             <div className="grid gap-2">
@@ -489,11 +489,7 @@ const SettingsContent = () => {
               />
             </div>
             <div className="flex justify-center">
-              <Turnstile
-                onVerify={(token) => setAddAccountTurnstileToken(token)}
-                onExpire={() => setAddAccountTurnstileToken(null)}
-                onError={() => setAddAccountTurnstileToken(null)}
-              />
+              <Turnstile onTokenChange={setAddAccountTurnstileToken} />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button
@@ -513,34 +509,7 @@ const SettingsContent = () => {
 
       <div className="space-y-5">
         <div className="grid gap-5 md:grid-cols-2 md:items-start">
-          <SettingsCard label="Appearance">
-            <AccordionRow
-              icon={<Sun className="h-4 w-4" />}
-              label="Theme"
-              sub={theme === "light" ? "Light" : "Dark"}
-            >
-              <div className="flex gap-2 pt-3">
-                {(["light", "dark"] as const).map((t) => (
-                  <button
-                    key={t}
-                    onClick={() => setTheme(t)}
-                    className={`flex items-center gap-2 flex-1 justify-center px-3 py-2 rounded-lg border text-sm font-medium transition-all ${theme === t
-                        ? "border-university-600 bg-university-700/10 text-university-600 dark:border-university-500 dark:text-university-400"
-                        : "border-border text-muted-foreground hover:bg-muted"
-                      }`}
-                  >
-                    {t === "light" ? (
-                      <Sun className="h-3.5 w-3.5" />
-                    ) : (
-                      <Moon className="h-3.5 w-3.5" />
-                    )}
-                    {t === "light" ? "Light" : "Dark"}
-                    {theme === t && <Check className="h-3 w-3 ml-auto" />}
-                  </button>
-                ))}
-              </div>
-            </AccordionRow>
-
+          <SettingsCard label="Preferences">
             <AccordionRow
               icon={<Sunrise className="h-4 w-4" />}
               label="Startup Page"
@@ -594,7 +563,7 @@ const SettingsContent = () => {
                           updateSettings({ mobileNavigationLayout: value })
                         }
                         className={`flex flex-1 items-center justify-center gap-2 rounded-lg border px-2 py-2 text-sm font-medium transition-all ${active
-                            ? "border-university-600 bg-university-700/10 text-university-600 dark:border-university-500 dark:text-university-400"
+                            ? "border-university-600 bg-university-700/10 text-blue-200 dark:border-blue-400/60 dark:text-blue-200"
                             : "border-border text-muted-foreground hover:bg-muted"
                           }`}
                       >
@@ -655,7 +624,7 @@ const SettingsContent = () => {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="flex-1 sm:flex-none text-red-600 hover:text-destructive"
+                          className="flex-1 sm:flex-none text-destructive hover:text-destructive"
                           onClick={() => removeAccount(account.id)}
                         >
                           Remove
@@ -668,12 +637,12 @@ const SettingsContent = () => {
                   variant="outline"
                   className="mt-1"
                   onClick={() => setAddAccountDialogOpen(true)}
-                  disabled={(accounts?.length || 0) >= 5}
+                  disabled={accounts.length >= MAX_ACCOUNTS}
                 >
                   Add Another Account
                 </Button>
                 <p className="text-xs text-muted-foreground">
-                  You can store up to 5 accounts.
+                  You can save up to {MAX_ACCOUNTS} accounts in this browser.
                 </p>
               </div>
             </AccordionRow>
@@ -692,7 +661,7 @@ const SettingsContent = () => {
             <ActionRow
               icon={<Database className="h-4 w-4" />}
               label="View Database Record"
-              sub="See exactly how your data is stored"
+              sub="View your main SRMAPI account record"
               loading={loadingDatabaseData}
               loadingLabel="Loading..."
               disabled={loadingDatabaseData}
@@ -710,7 +679,7 @@ const SettingsContent = () => {
             <ActionRow
               icon={<Trash2 className="h-4 w-4" />}
               label="Delete Account"
-              sub="Permanently remove your account and all data"
+              sub="Remove your SRMAPI account and individual comparison records"
               loading={loadingDelete}
               loadingLabel="Deleting..."
               disabled={loadingDelete}

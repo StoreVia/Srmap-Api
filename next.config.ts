@@ -19,6 +19,8 @@ if (isDev) {
   module.exports = config;
 } else {
   const withSerwist = withSerwistInit({
+    register: false,
+    reloadOnOnline: false,
     swSrc: "src/app/sw.ts",
     swDest: "public/sw.js",
     exclude: [
@@ -26,5 +28,19 @@ if (isDev) {
     ],
   });
 
-  module.exports = withSerwist(config);
+  module.exports = withSerwist({
+    ...config,
+    async headers() {
+      return [{
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
+      }];
+    },
+    webpack(config, { buildId, webpack }) {
+      config.plugins.push(new webpack.DefinePlugin({
+        "process.env.SRMAPI_BUILD_ID": JSON.stringify(buildId),
+      }));
+      return config;
+    },
+  } satisfies import("next").NextConfig);
 }

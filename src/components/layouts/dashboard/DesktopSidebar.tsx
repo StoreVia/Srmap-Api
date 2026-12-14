@@ -3,11 +3,10 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { useStudentData } from "@/context/StudentContext";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem, useSidebar } from "@/components/ui/sidebar";
-import { ChevronDown, ChevronRight, BookOpenText, Lock, LogOut } from "lucide-react";
-import Logo_White from "../../../../public/icons/round_corner_logo.png";
+import { ChevronDown, LogOut } from "lucide-react";
 import { MenuItem } from "./types";
 import { HoverMenu } from "./HoverMenu";
 
@@ -27,8 +26,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   onOpenMobileSubMenu,
 }) => {
   const router = useRouter();
-  const { logout } = useAuth();
-  const { profile } = useStudentData();
+  const { requestLogout } = useAuth();
   const { state } = useSidebar();
   const isCollapsed = state === "collapsed";
 
@@ -100,6 +98,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   const handleMenuClick = (item: MenuItem) => {
     if (item.subItems) {
       if (isCollapsed || isMobile) {
+        setHoveredItem(null);
         onOpenMobileSubMenu(item);
       } else {
         toggleSubMenu(item.path);
@@ -120,212 +119,74 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   if (isMobile) return null;
 
   return (
-    <Sidebar className="border-r" collapsible="icon">
+    <Sidebar collapsible="icon">
+      <Link href="/" className="flex h-[72px] shrink-0 items-center justify-center gap-2.5 text-lg font-semibold tracking-tight text-white group-data-[state=expanded]:justify-start group-data-[state=expanded]:px-5" aria-label="SRMAPI home">
+        <Image src="/icons/192x192.png" width={32} height={32} className="rounded-[9px]" alt="" />
+        {!isCollapsed && "SRMAPI"}
+      </Link>
       <SidebarContent>
-        {!isCollapsed && (
-          <div className="p-4 bg-sidebar/50 relative">
-            <h1 className="text-xl font-bold text-sidebar-foreground">
-              {profile?.registerNo}
-            </h1>
-            <div className="absolute bottom-0 left-0 w-full h-px bg-sidebar-border translate-y-[4px]" />
-          </div>
-        )}
-        {isCollapsed && (
-          <div className="py-4 px-3 border-b border-sidebar-border bg-sidebar/50 flex justify-center">
-            <div className="w-28 h-8 rounded-full overflow-hidden border border-primary/20 shadow-md bg-white">
-              <Image
-                src={profile?.picture || Logo_White}
-                alt="Profile"
-                width={200}
-                height={200}
-                unoptimized={Boolean(profile?.picture)}
-                className="w-full h-full object-contain"
-              />
-            </div>
-          </div>
-        )}
-
-        <SidebarGroup className="flex-1">
-          {!isCollapsed && <SidebarGroupLabel>Navigation</SidebarGroupLabel>}
+        <SidebarGroup className={isCollapsed ? "px-1" : "px-3"}>
           <SidebarGroupContent>
-            <SidebarMenu className={`space-y-2 ${isCollapsed ? "items-center px-1" : ""}`}>
-              {menuItems.map((item) => (
+            <SidebarMenu className="gap-0.5">
+              {menuItems.map(item => (
                 <SidebarMenuItem key={item.path}>
-                  {isCollapsed ? (
-                    <div className="relative">
-                      <SidebarMenuButton
-                        onMouseEnter={(e) => handleMouseEnter(item, e)}
-                        onMouseLeave={handleMouseLeave}
-                        onClick={() => handleMenuClick(item)}
-                        className={`group transition-all duration-200 cursor-pointer relative w-10 h-10 p-0 flex items-center justify-center rounded-md ${
-                          isSubPathActive(item.path)
-                            ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                            : "hover:bg-sidebar-accent/50"
-                        }`}
-                      >
-                        <item.icon className="h-4 w-4" />
-
-                        {item.highlight && (
-                          <span className="absolute top-2 right-2 flex items-center justify-center">
-                            <span className="absolute inline-flex h-2.5 w-2.5 animate-ping rounded-full bg-blue-600 opacity-75"></span>
-                            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-blue-600"></span>
-                          </span>
-                        )}
-
-                        {isSubPathActive(item.path) && (
-                          <div className="absolute right-0 top-1/2 transform -translate-y-1/2 w-0.5 h-6 bg-sidebar-accent-foreground rounded-l-sm" />
-                        )}
-                      </SidebarMenuButton>
-                      <HoverMenu
-                        item={item}
-                        isVisible={hoveredItem === item.path}
-                        mouseY={mousePosition.y}
-                        onSelect={handleHoverSelect}
-                        onMouseEnter={() => {
-                          clearHoverTimeout();
-                          setHoveredItem(item.path);
-                        }}
-                        onMouseLeave={() => {
-                          setDelayedHoverTimeout(() => {
-                            setHoveredItem(null);
-                          });
-                        }}
-                        isActive={isActive}
-                      />
-                    </div>
-                  ) : (
-                    <>
-                      <SidebarMenuButton
-                        onClick={() => handleMenuClick(item)}
-                        hasSubItems={!!item.subItems}
-                        className={`group transition-all duration-200 cursor-pointer relative ${
-                          isSubPathActive(item.path)
-                            ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                            : "hover:bg-sidebar-accent/50"
-                        } ${isMobile ? "text-sm py-2" : "py-2.5"}`}
-                      >
-                        <div className="flex items-center justify-between w-full">
-                          <div className="flex items-center">
-                            <item.icon
-                              className={`mr-3 h-5 w-5 transition-colors ${
-                                isMobile ? "h-4 w-4 mr-2" : ""
-                              }`}
-                            />
-                            <div className="flex flex-col items-start">
-                              <span className="font-medium">{item.title}</span>
-                            </div>
-                          </div>
-
-                          {item.highlight && (
-                            <span className="absolute top-2 right-2 flex items-center justify-center">
-                              <span className="absolute inline-flex h-2.5 w-2.5 animate-ping rounded-full bg-sky-400 opacity-75"></span>
-                              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-sky-500"></span>
-                            </span>
-                          )}
-
-                          {item.subItems && (
-                            <>
-                              {expandedMenus[item.path] ? (
-                                <ChevronDown className="h-4 w-4 transition-transform duration-200" />
-                              ) : (
-                                <ChevronRight className="h-4 w-4 transition-transform duration-200" />
-                              )}
-                            </>
-                          )}
-                        </div>
-                        {isActive(item.path) && !item.subItems && (
-                          <div className="absolute right-0 top-0 bottom-0 w-1 bg-sidebar-accent-foreground rounded-l-full" />
-                        )}
-                      </SidebarMenuButton>
-                      {item.subItems && expandedMenus[item.path] && (
-                        <SidebarMenuSub className="mt-1 ml-4 border-l border-sidebar-border/30">
-                          {item.subItems.map((subItem) => (
-                            <SidebarMenuSubItem key={subItem.path}>
-                              <SidebarMenuSubButton
-                                onClick={() => router.push(subItem.path)}
-                                isActive={isActive(subItem.path)}
-                                className={`transition-all duration-150 cursor-pointer pl-4 ${
-                                  isActive(subItem.path)
-                                    ? "bg-sidebar-accent text-sidebar-accent-foreground border-r-2 border-sidebar-accent-foreground"
-                                    : "hover:bg-sidebar-accent/30"
-                                } ${isMobile ? "text-xs py-1.5" : "py-2"}`}
-                              >
-                                <div className="flex flex-col items-start">
-                                  <span className="font-medium">{subItem.title}</span>
-                                </div>
-                              </SidebarMenuSubButton>
-                            </SidebarMenuSubItem>
-                          ))}
-                        </SidebarMenuSub>
-                      )}
-                    </>
+                  {item.group && !isCollapsed && (
+                    <SidebarGroupLabel className="mt-1 h-6 px-3 text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
+                      {item.group}
+                    </SidebarGroupLabel>
+                  )}
+                  <SidebarMenuButton
+                    aria-label={item.title}
+                    aria-expanded={item.subItems ? !!expandedMenus[item.path] : undefined}
+                    onMouseEnter={e => handleMouseEnter(item, e)}
+                    onMouseLeave={handleMouseLeave}
+                    onClick={() => handleMenuClick(item)}
+                    hasSubItems={!!item.subItems}
+                    isActive={isSubPathActive(item.path) || item.subItems?.some(sub => isActive(sub.path))}
+                    className="h-9 gap-3 px-3 transition-colors group-data-[collapsible=icon]:mx-auto [&>svg]:size-[18px]"
+                  >
+                    <item.icon />
+                    {!isCollapsed && (
+                      <>
+                        <span>{item.title}</span>
+                        {item.subItems && <ChevronDown className={`ml-auto !size-4 transition-transform ${expandedMenus[item.path] ? "rotate-180" : ""}`} />}
+                      </>
+                    )}
+                  </SidebarMenuButton>
+                  {isCollapsed && (
+                    <HoverMenu item={item} isVisible={hoveredItem === item.path}
+                      mouseY={mousePosition.y} onSelect={handleHoverSelect}
+                      onMouseEnter={clearHoverTimeout} onMouseLeave={handleMouseLeave} isActive={isActive} />
+                  )}
+                  {!isCollapsed && item.subItems && expandedMenus[item.path] && (
+                    <SidebarMenuSub className="my-1 ml-5">
+                      {item.subItems.map(sub => (
+                        <SidebarMenuSubItem key={sub.path}>
+                          <SidebarMenuSubButton asChild isActive={isActive(sub.path)} className="h-9 rounded-xl px-3">
+                            <Link href={sub.path}>{sub.title}</Link>
+                          </SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                      ))}
+                    </SidebarMenuSub>
                   )}
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-
-        <div className={`border-t border-sidebar-border bg-sidebar/30 ${isCollapsed ? "py-4 px-2" : "p-4"}`}>
-          {!isCollapsed ? (
-            <>
-              <div className="mb-4 space-y-2">
-                <div className="flex flex-col space-y-1">
-                  <button
-                    onClick={() => router.push("/terms")}
-                    className={`text-left ${isMobile ? "text-xs" : "text-sm"} text-sidebar-foreground/70 hover:text-sidebar-foreground hover:underline transition-colors duration-200`}
-                  >
-                    Terms and Conditions
-                  </button>
-                  <button
-                    onClick={() => router.push("/privacy")}
-                    className={`text-left ${isMobile ? "text-xs" : "text-sm"} text-sidebar-foreground/70 hover:text-sidebar-foreground hover:underline transition-colors duration-200`}
-                  >
-                    Privacy Policy
-                  </button>
-                </div>
-              </div>
-              <Button
-                variant="outline"
-                className="w-full bg-transparent border-sidebar-border hover:bg-destructive hover:text-destructive-foreground hover:border-destructive transition-all duration-200"
-                onClick={() => logout()}
-              >
-                Logout
-              </Button>
-            </>
-          ) : (
-            <div className="flex flex-col items-center space-y-4">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="w-8 h-8 hover:bg-accent hover:text-accent-foreground transition-all duration-200 rounded-md"
-                onClick={() => router.push("/terms")}
-                title="Terms and Conditions"
-              >
-                <BookOpenText className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="w-8 h-8 hover:bg-accent hover:text-accent-foreground transition-all duration-200 rounded-md"
-                onClick={() => router.push("/privacy")}
-                title="Privacy Policy"
-              >
-                <Lock className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="outline"
-                size="icon"
-                className="w-8 h-8 bg-transparent border-sidebar-border hover:bg-destructive hover:text-red-600 hover:border-destructive transition-all duration-200 rounded-md"
-                onClick={() => logout()}
-                title="Logout"
-              >
-                <LogOut className="h-4 w-4" />
-              </Button>
-            </div>
-          )}
-        </div>
       </SidebarContent>
+      <div className={`shrink-0 border-t border-sidebar-border ${isCollapsed ? "px-1 py-3" : "p-3"}`}>
+        {!isCollapsed && (
+          <div className="mb-3 flex justify-center gap-5 text-xs text-muted-foreground">
+            <Link href="/privacy" className="hover:text-white">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-white">Terms</Link>
+          </div>
+        )}
+        <Button variant="ghost" onClick={requestLogout} aria-label="Logout" title="Logout"
+          className="w-full border border-destructive/20 bg-destructive/5 px-0 text-destructive hover:bg-destructive/10 hover:text-red-200">
+          <LogOut />{!isCollapsed && "Logout"}
+        </Button>
+      </div>
     </Sidebar>
   );
 };

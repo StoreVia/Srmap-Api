@@ -39,7 +39,7 @@ export const NotificationPanel: React.FC = () => {
             e.stopPropagation();
             router.push(fullRoute);
           }}
-          className="text-blue-500 underline cursor-pointer"
+          className="text-blue-300 underline cursor-pointer"
         >
           {displayText}
         </span>
@@ -72,7 +72,7 @@ export const NotificationPanel: React.FC = () => {
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-500 underline"
+          className="text-blue-300 underline"
           data-notif-ignore="true"
           onClick={(e) => {
             e.stopPropagation();
@@ -120,11 +120,13 @@ export const NotificationPanel: React.FC = () => {
       document.removeEventListener("pointerdown", closeNotificationsOnOutsidePress);
   }, [isNotificationsOpen]);
 
+  if (!notifications.notifications.length) return null;
+
   return (
     <div ref={notificationPanelRef} className="relative z-10">
       <div
         onClick={handleNotificationBarClick}
-        className="notifications-bar cursor-pointer bg-muted/80 text-foreground py-1.5 px-3 sm:px-6 flex items-start justify-between border-b border-border/40 transition-colors hover:bg-muted"
+        className="notifications-bar cursor-pointer bg-blue-400/10 text-blue-100 py-2 px-3 sm:px-6 flex items-start justify-between border-b border-border/40 transition-colors hover:bg-muted"
       >
         <span className="font-medium text-xs sm:text-sm min-w-0 flex-1 pr-2 whitespace-normal break-words">
           {notifications.notifications.length > 0
@@ -140,7 +142,7 @@ export const NotificationPanel: React.FC = () => {
 
       {isNotificationsOpen && (
         <div
-          className="notifications-bar absolute left-0 right-0 top-full z-50 bg-popover border border-border shadow-lg"
+          className="notifications-bar absolute left-0 right-0 top-full z-50 overflow-hidden rounded-b-2xl bg-popover border border-border shadow-lg"
         >
           <div className="max-h-60 sm:max-h-64 overflow-y-auto">
             {notifications.notifications.length === 0 ? (

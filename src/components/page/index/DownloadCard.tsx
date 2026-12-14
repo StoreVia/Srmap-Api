@@ -28,29 +28,29 @@ const DownloadCard = () => {
 
   return (
     <div className="w-full">
-      <Card className="w-full overflow-hidden border-2 bg-white dark:bg-gray-900 shadow-xl">
+      <Card className="w-full overflow-hidden">
         <CardContent className="p-6 md:p-12">
           <div className="text-center mb-10">
-            <h1 className="text-3xl md:text-5xl font-black tracking-tighter uppercase mb-2">
+            <h1 className="text-3xl md:text-5xl font-semibold tracking-tight mb-2">
               Mobile Apps
             </h1>
-            <p className="text-muted-foreground text-sm font-medium uppercase tracking-widest">
-              Direct download & Installation
+            <p className="text-muted-foreground text-base">
+              Download and installation
             </p>
           </div>
 
           <div className="grid gap-8 md:grid-cols-2">
             <div className="space-y-6">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-foreground text-background rounded-lg">
+                <div className="portal-icon">
                   <AndroidLogo className="w-6 h-6" />
                 </div>
-                <h2 className="text-xl font-bold uppercase tracking-tight">Android</h2>
+                <h2 className="text-xl font-semibold tracking-tight">Android</h2>
               </div>
 
               <div className="space-y-3">
-                <p className="text-[10px] font-black uppercase text-muted-foreground">Installation Steps</p>
-                <ul className="text-xs font-medium space-y-2 border-l-2 border-primary/20 pl-4">
+                <p className="text-sm font-medium text-muted-foreground">Installation Steps</p>
+                <ul className="text-sm leading-relaxed space-y-2 border-l border-white/15 pl-4">
                   <li>1. Download APK from Drive</li>
                   <li>2. Open and tap Install</li>
                   <li>3. Choose "Install without scanning"</li>
@@ -58,7 +58,7 @@ const DownloadCard = () => {
               </div>
 
               <Button
-                className="w-full h-12 font-bold uppercase tracking-tight"
+                className="w-full h-12"
                 onClick={() => handleDownload("android")}
               >
                 Download APK
@@ -67,23 +67,23 @@ const DownloadCard = () => {
 
             <div className="space-y-6">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-foreground text-background rounded-lg">
+                <div className="portal-icon">
                   <AppleLogo className="w-6 h-6" />
                 </div>
-                <h2 className="text-xl font-bold uppercase tracking-tight">iOS / iPhone</h2>
+                <h2 className="text-xl font-semibold tracking-tight">iOS / iPhone</h2>
               </div>
               <Button
                 variant="outline"
-                className="w-full h-12 border-2 font-bold uppercase tracking-tight"
+                className="w-full h-12"
                 onClick={() => handleDownload("ios")}
               >
                 Download IPA
               </Button>
               <div className="space-y-3">
-                <p className="text-[10px] font-black uppercase text-muted-foreground">
+                <p className="text-sm font-medium text-muted-foreground">
                   Sideloadly Installation (Detailed)
                 </p>
-                <ul className="text-xs font-medium space-y-2 border-l-2 border-primary/20 pl-4">
+                <ul className="text-sm leading-relaxed space-y-2 border-l border-white/15 pl-4">
                   <li>1. Download the IPA file to your computer (Windows or Mac).</li>
                   <li>
                     2. Install{" "}
@@ -124,7 +124,7 @@ const DownloadCard = () => {
         </CardContent>
 
         <footer className="border-t bg-muted/30 p-4 text-center">
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Support: <a href="mailto:srmap.api@gmail.com" className="text-foreground hover:underline">srmap.api@gmail.com</a>
           </p>
         </footer>

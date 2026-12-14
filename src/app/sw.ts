@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 
-import { CacheFirst, ExpirationPlugin, NetworkOnly, StaleWhileRevalidate } from "serwist";
+import { CacheFirst, ExpirationPlugin, NetworkFirst, NetworkOnly } from "serwist";
 import { installSerwist } from "@serwist/sw";
 import type { PrecacheEntry } from "@serwist/precaching";
 
@@ -11,6 +11,12 @@ declare global {
 }
 
 declare const self: ServiceWorkerGlobalScope;
+
+self.addEventListener("message", event => {
+  if (event.data === "SRMAPI_BUILD_ID") {
+    event.ports[0]?.postMessage(process.env.SRMAPI_BUILD_ID);
+  }
+});
 
 installSerwist({
   precacheEntries: self.__SW_MANIFEST,
@@ -35,7 +41,7 @@ installSerwist({
       handler: new NetworkOnly(),
     },
     {
-      matcher: ({ url }) => url.pathname.startsWith("/student/srmapstudentcorner/captchas"), 
+      matcher: ({ url }) => url.pathname.startsWith("/student/srmapstudentcorner/captchas"),
       handler: new NetworkOnly(),
     },
     {
@@ -74,15 +80,27 @@ installSerwist({
       }),
     },
     {
-      matcher: ({ request }) =>
-        request.destination === "script" ||
-        request.destination === "style",
-      handler: new StaleWhileRevalidate(),
+      matcher: ({ url, request }) =>
+        url.origin === self.location.origin && url.pathname.startsWith("/_next/static/") &&
+        (request.destination === "script" || request.destination === "style" || request.destination === "font"),
+      handler: new CacheFirst({
+        cacheName: "next-static-assets",
+        plugins: [new ExpirationPlugin({ maxEntries: 300, maxAgeSeconds: 365 * 86400 })],
+      }),
     },
     {
-      matcher: ({ request }) =>
-        request.mode === "navigate",
-      handler: new StaleWhileRevalidate(),
+      matcher: ({ request, url }) =>
+        url.origin === self.location.origin && request.mode === "navigate" &&
+        !/^\/(api|student)(?:\/|$)/.test(url.pathname),
+      handler: new NetworkFirst({
+        cacheName: "portal-pages",
+        plugins: [new ExpirationPlugin({ maxEntries: 30, maxAgeSeconds: 86400 })],
+      }),
+    },
+    {
+      matcher: ({ request, url }) =>
+        url.origin === self.location.origin && (request.destination === "script" || request.destination === "style"),
+      handler: new NetworkOnly({ fetchOptions: { cache: "no-cache" } }),
     },
   ],
   cleanupOutdatedCaches: true,

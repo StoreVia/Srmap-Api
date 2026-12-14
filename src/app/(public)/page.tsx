@@ -1,6 +1,1 @@
-"use client";
-import Index from "@/components/page/index/Index";
-
-export default function App() {
-  return <Index />;
-}
+export { default } from "@/components/page/index/Index";

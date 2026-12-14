@@ -1,0 +1,44 @@
+.ribbon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 72%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ribbon {
+    animation: flow 12s ease-in-out infinite, swell 7s ease-in-out -2s infinite alternate;
+  }
+
+  .ribbon:nth-child(2) {
+    animation-duration: 15s, 5s;
+    animation-delay: -6s, -4s;
+    animation-direction: reverse, alternate-reverse;
+  }
+
+  .ribbon:nth-child(3) {
+    animation-duration: 10s, 6s;
+    animation-delay: -3s, -1s;
+  }
+}
+
+@keyframes flow {
+  0%, 100% {
+    transform: translateX(0) scale(1, 1) skewY(0);
+  }
+  25% {
+    transform: translateX(4%) scaleX(1.1) skewY(2deg);
+  }
+  50% {
+    transform: translateX(0) scaleX(1.16) skewY(0);
+  }
+  75% {
+    transform: translateX(-4%) scaleX(1.1) skewY(-2deg);
+  }
+}
+
+@keyframes swell {
+  from { scale: 1 0.9; }
+  to { scale: 1 1.12; }
+}

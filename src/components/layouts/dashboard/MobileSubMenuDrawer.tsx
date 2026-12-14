@@ -25,7 +25,7 @@ export const MobileSubMenuDrawer: React.FC<MobileSubMenuDrawerProps> = ({
 
   return (
     <Drawer open={isOpen} onOpenChange={onClose}>
-      <DrawerContent className="max-h-[80vh]">
+      <DrawerContent className="mx-auto max-h-[80vh] w-full max-w-lg rounded-t-3xl bg-card">
         <DrawerHeader className="border-b">
           <div className="flex items-center justify-between">
             <DrawerTitle className="flex items-center gap-2">
@@ -36,7 +36,7 @@ export const MobileSubMenuDrawer: React.FC<MobileSubMenuDrawerProps> = ({
               variant="ghost"
               size="icon"
               onClick={onClose}
-              className="h-8 w-8"
+              aria-label="Close menu" className="h-9 w-9"
             >
               <X className="h-4 w-4" />
             </Button>

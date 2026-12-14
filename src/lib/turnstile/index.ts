@@ -8,13 +8,13 @@ interface TurnstileVerifyResponse {
   hostname?: string;
 }
 
-export async function verifyTurnstileToken(token: string, ip?: string): Promise<{ success: boolean; error?: string }> {
+export async function verifyTurnstileToken(token: unknown, headers: Headers): Promise<{ success: boolean; error?: string }> {
   if (!TURNSTILE_SECRET) {
     console.error("[Turnstile] TURNSTILE_SECRET is not set");
     return { success: false, error: "Turnstile not configured" };
   }
 
-  if (!token) {
+  if (typeof token !== "string" || !token.trim() || token.length > 2048) {
     return { success: false, error: "Turnstile verification required" };
   }
 
@@ -24,6 +24,7 @@ export async function verifyTurnstileToken(token: string, ip?: string): Promise<
       response: token,
     };
 
+    const ip = headers.get("cf-connecting-ip") || headers.get("x-forwarded-for")?.split(",")[0].trim();
     if (ip) body.remoteip = ip;
 
     const res = await fetch(TURNSTILE_VERIFY_URL, {

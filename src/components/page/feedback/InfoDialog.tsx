@@ -31,7 +31,7 @@ const FeedbackInfoDialog = ({ open, onOpenChange }: FeedbackInfoDialogProps) => 
                             <span className="text-blue-500 font-semibold">•</span>
                             <span><strong>Customize:</strong> Modify rating and comment before submitting.</span>
                         </div>
-                        <div className="flex items-start gap-2 text-red-500 animate-pulse">
+                        <div className="flex items-start gap-2 text-destructive">
                             <span className="text-blue-500 font-semibold">•</span>
                             <span><strong>Applies to all:</strong> Rating applies to all faculty members.</span>
                         </div>

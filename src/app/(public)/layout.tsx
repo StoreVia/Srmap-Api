@@ -16,25 +16,25 @@ function PublicLayoutContent({ children }: { children: React.ReactNode }) {
     if (isAuthenticated) {
       const redirectParam = searchParams.get("redirect") || searchParams.get("callbackUrl");
       if (redirectParam && redirectParam.startsWith("/") && !redirectParam.startsWith("//") && redirectParam !== "/dashboard") {
-        router.push(redirectParam);
+        router.replace(redirectParam);
       } else {
         if (settings.startupPage === "timetable") {
-          router.push("/timetable");
+          router.replace("/timetable");
         } else if (settings.startupPage === "attendance") {
-          router.push("/attendance");
+          router.replace("/attendance");
         } else {
           let lastPage = typeof window !== "undefined" ? localStorage.getItem("last_opened_page") : null;
           if (lastPage && lastPage.startsWith("/") && lastPage !== "/dashboard") {
-            router.push(lastPage);
+            router.replace(lastPage);
           } else {
-            router.push("/attendance");
+            router.replace("/attendance");
           }
         }
       }
     }
   }, [isLoading, isAuthenticated, ready, settings.startupPage, searchParams, router]);
 
-  if (isLoading || isAuthenticated) return <SplashScreen />;
+  if (!ready || isLoading || isAuthenticated) return <SplashScreen />;
   return <>{children}</>;
 }
 
