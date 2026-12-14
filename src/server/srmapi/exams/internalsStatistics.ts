@@ -5,6 +5,7 @@ import { decryptData } from "@/server/utils/functions";
 import { fetchInternalMarks } from "./fetchInternals";
 import {
   calculateStatistics,
+  myMarks,
   normalize,
   preferredCoursePrefix,
   storeSubject,
@@ -247,7 +248,10 @@ export async function getInternalsStatistics(
           ])
           .toArray()
       : [],
-    students.findOne({ usernameHash: hashUsername(username), semester }, { projection: { subjectCodes: 1 } }),
+    students.findOne(
+      { usernameHash: hashUsername(username), semester },
+      { projection: { subjectCodes: 1, subjects: 1 } },
+    ),
   ]);
   const available = new Set(sections.map((option) => option.section));
   const requested =
@@ -274,6 +278,7 @@ export async function getInternalsStatistics(
     ...profile.cohort,
     coursePrefix: preferredCoursePrefix(mySubjectCodes),
     mySubjectCodes: Array.from(new Set(mySubjectCodes.map(normalize))),
+    myMarks: myMarks(current?.subjects || []),
     comparisonSections: chosen,
     sections,
     stats,

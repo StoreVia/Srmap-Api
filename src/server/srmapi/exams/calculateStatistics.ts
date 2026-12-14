@@ -1,4 +1,4 @@
-import type { InternalSubject, SubjectStatistics } from "@/types/internals";
+import type { InternalSubject, MySubjectMarks, SubjectStatistics } from "@/types/internals";
 
 interface MarkPair {
   obtained: number | null;
@@ -163,4 +163,19 @@ export function calculateStatistics(students: Pick<InternalsStudent, "subjects" 
   return Array.from(subjects, ([code, records]) =>
     calculateSubjectStatistics(code, records, participants.get(code) || 0),
   ).sort((a, b) => a.code.localeCompare(b.code));
+}
+
+export function myMarks(subjects: StoredSubject[]): MySubjectMarks[] {
+  return subjects.map((subject) => {
+    const components = subject.exams
+      .filter((exam) => exam.name)
+      .map((exam) => ({ name: exam.name, obtained: exam.converted.obtained, max: exam.converted.max }));
+    const scored = components.filter((component) => component.obtained !== null && component.max !== null);
+    return {
+      code: subject.code,
+      obtained: scored.length ? scored.reduce((total, component) => total + component.obtained!, 0) : null,
+      max: scored.length ? scored.reduce((total, component) => total + component.max!, 0) : null,
+      components,
+    };
+  });
 }

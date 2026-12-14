@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useInternalsComparison } from "@/hooks/exams/useInternalsComparison";
 import { SubjectStatisticsDialog, formatMark } from "./SubjectStatisticsDialog";
 import { SectionPicker } from "./SectionPicker";
-import type { SubjectStatistics } from "@/types/internals";
+import type { MySubjectMarks, SubjectStatistics } from "@/types/internals";
 
 type Mode = "campus" | "your-section" | "sections";
 
@@ -52,35 +52,47 @@ export default function InternalsComparison({ sessionId }: { sessionId: string }
     };
   }, [courseSearch, data, request.scope]);
   const visibleCount = mine.length + others.length;
-
-  const renderSubject = (subject: SubjectStatistics) => (
-    <Card key={subject.code}>
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        onClick={() => setSelectedSubject(subject)}
-        className="flex w-full items-center justify-between gap-4 p-4 text-left"
-      >
-        <span className="min-w-0">
-          <span className="block font-semibold">{subject.code}</span>
-          <span className="block truncate text-sm text-muted-foreground">{subject.name}</span>
-          <span className="mt-1 block text-xs text-muted-foreground">View component averages</span>
-        </span>
-        <span className="shrink-0 text-right">
-          {subject.complete ? (
-            <span className="block font-semibold">
-              {formatMark(subject.average)} / {formatMark(subject.averageMax)}
-            </span>
-          ) : (
-            <span className="text-xs text-muted-foreground">Awaiting scores</span>
-          )}
-          <span className="block text-xs text-muted-foreground">
-            {subject.completeStudentCount}/{subject.participantCount} complete
-          </span>
-        </span>
-      </button>
-    </Card>
+  const marksByCode = useMemo(
+    () => new Map<string, MySubjectMarks>((data?.myMarks || []).map((marks) => [courseKey(marks.code), marks])),
+    [data],
   );
+
+  const renderSubject = (subject: SubjectStatistics) => {
+    const own = marksByCode.get(courseKey(subject.code));
+    return (
+      <Card key={subject.code}>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setSelectedSubject(subject)}
+          className="flex w-full items-center justify-between gap-4 p-4 text-left"
+        >
+          <span className="min-w-0">
+            <span className="block font-semibold">{subject.code}</span>
+            <span className="block truncate text-sm text-muted-foreground">{subject.name}</span>
+            <span className="mt-1 block text-xs text-muted-foreground">View component averages</span>
+          </span>
+          <span className="shrink-0 text-right">
+            {subject.complete ? (
+              <span className="block font-semibold text-primary">
+                Avg {formatMark(subject.average)} / {formatMark(subject.averageMax)}
+              </span>
+            ) : (
+              <span className="block text-xs text-muted-foreground">Average awaiting scores</span>
+            )}
+            {own?.obtained != null && (
+              <span className="block text-sm font-semibold">
+                You {formatMark(own.obtained)} / {formatMark(own.max)}
+              </span>
+            )}
+            <span className="block text-xs text-muted-foreground">
+              {subject.completeStudentCount}/{subject.participantCount} complete
+            </span>
+          </span>
+        </button>
+      </Card>
+    );
+  };
 
   const label = !data
     ? ""
@@ -95,9 +107,9 @@ export default function InternalsComparison({ sessionId }: { sessionId: string }
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Choose a comparison</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Marks sync in the background. Averages and ranges appear as soon as one student has shared a score,
-            so a group with a single contributor shows that student's score.
+          <p className="hidden text-sm text-muted-foreground sm:block">
+            Marks sync in the background. Averages and ranges appear as soon as one student has shared a score, so a
+            group with a single contributor shows that student's score.
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -142,8 +154,7 @@ export default function InternalsComparison({ sessionId }: { sessionId: string }
                 <>
                   <p className="truncate font-medium">{label}</p>
                   <p className="text-sm text-muted-foreground">
-                    {data.semester} · {data.stats.reportingStudents} of {data.stats.studentCount} students
-                    reporting
+                    {data.semester} · {data.stats.reportingStudents} of {data.stats.studentCount} students reporting
                   </p>
                 </>
               )}
@@ -237,7 +248,11 @@ export default function InternalsComparison({ sessionId }: { sessionId: string }
       ) : null}
 
       {selectedSubject && (
-        <SubjectStatisticsDialog subject={selectedSubject} onClose={() => setSelectedSubject(null)} />
+        <SubjectStatisticsDialog
+          subject={selectedSubject}
+          mine={marksByCode.get(courseKey(selectedSubject.code))}
+          onClose={() => setSelectedSubject(null)}
+        />
       )}
     </section>
   );

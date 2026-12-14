@@ -41,6 +41,14 @@ export interface SubjectStatistics {
   }[];
 }
 
+export interface MySubjectMarks {
+  code: string;
+  /** Sum of the converted marks the student has so far. */
+  obtained: number | null;
+  max: number | null;
+  components: { name: string; obtained: number | null; max: number | null }[];
+}
+
 export interface InternalsStatistics {
   semester: string;
   scope: "campus" | "section" | "sections";
@@ -65,6 +73,8 @@ export interface InternalsStatisticsResult {
   coursePrefix: string | null;
   /** The student's own course codes, shown first in the comparison. */
   mySubjectCodes: string[];
+  /** The student's own marks, shown next to the comparison averages. */
+  myMarks: MySubjectMarks[];
   comparisonSections: string[];
   stats: InternalsStatistics;
   sections: InternalsSectionOption[];
