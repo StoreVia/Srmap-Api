@@ -31,10 +31,11 @@ export default function InternalsComparison({ sessionId }: { sessionId: string }
     if (next === "your-section" && ownSection) void choose({ scope: "section", section: ownSection.section });
   };
 
-  const visibleSubjects = useMemo(() => {
-    if (!data) return [];
+  const { mine, others } = useMemo(() => {
+    if (!data) return { mine: [], others: [] };
     const query = courseKey(courseSearch.trim());
-    return [...data.stats.subjects]
+    const own = new Set(data.mySubjectCodes.map(courseKey));
+    const sorted = [...data.stats.subjects]
       .sort((a, b) => {
         if (request.scope === "campus" && data.coursePrefix) {
           const aPreferred = a.code.toUpperCase().startsWith(data.coursePrefix);
@@ -44,7 +45,42 @@ export default function InternalsComparison({ sessionId }: { sessionId: string }
         return a.code.localeCompare(b.code);
       })
       .filter((subject) => !query || courseKey(subject.code).includes(query));
+    // The student's own courses come first so they don't have to hunt for them.
+    return {
+      mine: sorted.filter((subject) => own.has(courseKey(subject.code))),
+      others: sorted.filter((subject) => !own.has(courseKey(subject.code))),
+    };
   }, [courseSearch, data, request.scope]);
+  const visibleCount = mine.length + others.length;
+
+  const renderSubject = (subject: SubjectStatistics) => (
+    <Card key={subject.code}>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => setSelectedSubject(subject)}
+        className="flex w-full items-center justify-between gap-4 p-4 text-left"
+      >
+        <span className="min-w-0">
+          <span className="block font-semibold">{subject.code}</span>
+          <span className="block truncate text-sm text-muted-foreground">{subject.name}</span>
+          <span className="mt-1 block text-xs text-muted-foreground">View component averages</span>
+        </span>
+        <span className="shrink-0 text-right">
+          {subject.complete ? (
+            <span className="block font-semibold">
+              {formatMark(subject.average)} / {formatMark(subject.averageMax)}
+            </span>
+          ) : (
+            <span className="text-xs text-muted-foreground">Awaiting scores</span>
+          )}
+          <span className="block text-xs text-muted-foreground">
+            {subject.completeStudentCount}/{subject.participantCount} complete
+          </span>
+        </span>
+      </button>
+    </Card>
+  );
 
   const label = !data
     ? ""
@@ -170,43 +206,25 @@ export default function InternalsComparison({ sessionId }: { sessionId: string }
         )
       )}
 
-      {!loading && data && visibleSubjects.length > 0 ? (
-        <div className="space-y-3">
-          <p className="px-1 text-xs text-muted-foreground">
-            {visibleSubjects.length} course{visibleSubjects.length === 1 ? "" : "s"}
-          </p>
-          {visibleSubjects.map((subject) => {
-            return (
-              <Card key={subject.code}>
-                <button
-                  type="button"
-                  aria-haspopup="dialog"
-                  onClick={() => setSelectedSubject(subject)}
-                  className="flex w-full items-center justify-between gap-4 p-4 text-left"
-                >
-                  <span className="min-w-0">
-                    <span className="block font-semibold">{subject.code}</span>
-                    <span className="block truncate text-sm text-muted-foreground">{subject.name}</span>
-                    <span className="mt-1 block text-xs text-muted-foreground">View component averages</span>
-                  </span>
-                  <span className="flex shrink-0 items-center gap-3">
-                    <span className="text-right">
-                      {subject.complete ? (
-                        <span className="block font-semibold">
-                          {formatMark(subject.average)} / {formatMark(subject.averageMax)}
-                        </span>
-                      ) : (
-                        <span className="text-xs text-muted-foreground">Awaiting scores</span>
-                      )}
-                      <span className="block text-xs text-muted-foreground">
-                        {subject.completeStudentCount}/{subject.participantCount} complete
-                      </span>
-                    </span>
-                  </span>
-                </button>
-              </Card>
-            );
-          })}
+      {!loading && data && visibleCount > 0 ? (
+        <div className="space-y-6">
+          {mine.length > 0 && (
+            <div className="space-y-3">
+              <h2 className="px-1 text-sm font-semibold">
+                Your courses <span className="font-normal text-muted-foreground">({mine.length})</span>
+              </h2>
+              {mine.map(renderSubject)}
+            </div>
+          )}
+          {others.length > 0 && (
+            <div className="space-y-3">
+              <h2 className="px-1 text-sm font-semibold">
+                {mine.length > 0 ? "Other courses" : "Courses"}{" "}
+                <span className="font-normal text-muted-foreground">({others.length})</span>
+              </h2>
+              {others.map(renderSubject)}
+            </div>
+          )}
         </div>
       ) : !loading && data && !error ? (
         <Card>

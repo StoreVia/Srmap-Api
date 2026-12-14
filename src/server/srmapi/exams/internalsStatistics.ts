@@ -269,9 +269,11 @@ export async function getInternalsStatistics(
     stats = await readStatistics(cohort, refresh);
   }
 
+  const mySubjectCodes = current?.subjectCodes.length ? current.subjectCodes : profile.subjectCodes;
   return {
     ...profile.cohort,
-    coursePrefix: preferredCoursePrefix(current?.subjectCodes || profile.subjectCodes),
+    coursePrefix: preferredCoursePrefix(mySubjectCodes),
+    mySubjectCodes: Array.from(new Set(mySubjectCodes.map(normalize))),
     comparisonSections: chosen,
     sections,
     stats,

@@ -63,6 +63,8 @@ export interface InternalsStatisticsResult {
   section: string | null;
   program: string | null;
   coursePrefix: string | null;
+  /** The student's own course codes, shown first in the comparison. */
+  mySubjectCodes: string[];
   comparisonSections: string[];
   stats: InternalsStatistics;
   sections: InternalsSectionOption[];
