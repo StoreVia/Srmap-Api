@@ -481,10 +481,7 @@ export function FacultyTimetableSection({ subjects }: FacultyTimetableSectionPro
         faculty={facultyDetailItem}
         open={detailModalOpen}
         onOpenChange={setDetailModalOpen}
-        onRateClick={(fac) => {
-          setDetailModalOpen(false);
-          setRatingModalOpen(true);
-        }}
+        onRateClick={() => setRatingModalOpen(true)}
       />
 
       <FacultyRatingModal

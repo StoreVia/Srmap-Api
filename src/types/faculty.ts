@@ -28,6 +28,8 @@ export interface FacultyRatingSummary {
   totalRatings: number;
 }
 
+export type FacultySort = "comments" | "ratings" | "rating_high" | "rating_low";
+
 export interface FacultyItem {
   _id?: string;
   name: string;

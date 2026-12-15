@@ -14,10 +14,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { FacultyCard, FacultyCardSkeleton } from "@/components/page/faculty/FacultyCard";
 import { StaffCard } from "@/components/page/faculty/StaffCard";
 import { FacultyDetailModal } from "@/components/page/faculty/FacultyDetailModal";
-import { FacultyCommentsDialog } from "@/components/page/faculty/FacultyComments";
 import { FacultyRatingModal } from "@/components/page/faculty/FacultyRatingModal";
-import { FacultyItem, StaffItem, FacultyRatingSummary } from "@/types/faculty";
-import { Search, Loader2, GraduationCap, Users, ArrowUpDown, ChevronDown } from "lucide-react";
+import { FacultyItem, FacultySort, StaffItem, FacultyRatingSummary } from "@/types/faculty";
+import { Search, Loader2, GraduationCap, Users, ArrowUpDown } from "lucide-react";
+
+const SORT_OPTIONS: { value: FacultySort; label: string }[] = [
+  { value: "comments", label: "Most comments" },
+  { value: "ratings", label: "Most ratings" },
+  { value: "rating_high", label: "Highest rated" },
+  { value: "rating_low", label: "Lowest rated" },
+];
+const SEARCH_DELAY = 350;
+const GRID = "grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3";
 
 function FacultyDirectoryContent() {
   const searchParams = useSearchParams();
@@ -32,7 +40,7 @@ function FacultyDirectoryContent() {
   const [searchInput, setSearchInput] = useState("");
   const [activeSearch, setActiveSearch] = useState("");
   const [searchInitialized, setSearchInitialized] = useState(false);
-  const [sortBy, setSortBy] = useState<"default" | "rating_high" | "rating_low">("default");
+  const [sortBy, setSortBy] = useState<FacultySort>("comments");
 
   const [items, setItems] = useState<Array<FacultyItem | StaffItem>>([]);
   const [page, setPage] = useState(1);
@@ -41,11 +49,9 @@ function FacultyDirectoryContent() {
   const [loadingMore, setLoadingMore] = useState(false);
 
   const [myFaculty, setMyFaculty] = useState<FacultyItem[]>([]);
-  const [isMyFacultyOpen, setIsMyFacultyOpen] = useState(false);
 
   const [selectedFaculty, setSelectedFaculty] = useState<FacultyItem | null>(null);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
-  const [commentsFaculty, setCommentsFaculty] = useState<FacultyItem | null>(null);
   const [ratingFaculty, setRatingFaculty] = useState<FacultyItem | null>(null);
   const [ratingModalOpen, setRatingModalOpen] = useState(false);
 
@@ -105,28 +111,6 @@ function FacultyDirectoryContent() {
 
     return () => { isMounted = false; };
   }, [isAuthenticated, rawFacultyNames]);
-
-  const displayedMyFaculty = useMemo(() => {
-    let list = [...myFaculty];
-    if (activeSearch) {
-      const q = activeSearch.toLowerCase();
-      list = list.filter(f =>
-        f.name.toLowerCase().includes(q) ||
-        f.departments?.some(d => d.toLowerCase().includes(q)) ||
-        f.designation?.toLowerCase().includes(q)
-      );
-    }
-    if (sortBy === "rating_high") {
-      list.sort((a, b) => (b.ratingSummary?.overallAvg || 0) - (a.ratingSummary?.overallAvg || 0));
-    } else if (sortBy === "rating_low") {
-      list.sort((a, b) => {
-        const aAvg = a.ratingSummary?.overallAvg ?? 999;
-        const bAvg = b.ratingSummary?.overallAvg ?? 999;
-        return aAvg - bAvg;
-      });
-    }
-    return list;
-  }, [myFaculty, activeSearch, sortBy]);
 
   const fetchItems = useCallback(async (targetPage = 1, isInitial = false, query = activeSearch, currentTab = tab, currentSort = sortBy) => {
     directoryRequest.current?.abort();
@@ -204,13 +188,18 @@ function FacultyDirectoryContent() {
     return () => directoryRequest.current?.abort();
   }, [tab, activeSearch, sortBy, fetchItems, searchInitialized]);
 
-  const handleManualSearch = (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    const query = searchInput.trim();
+  const applySearch = useCallback((value: string) => {
+    const query = value.trim();
     setActiveSearch(query);
-    const newUrl = query ? `/faculty?search=${encodeURIComponent(query)}` : `/faculty`;
-    window.history.replaceState(null, "", newUrl);
-  };
+    window.history.replaceState(null, "", query ? `/faculty?search=${encodeURIComponent(query)}` : "/faculty");
+  }, []);
+
+  // Search as you type.
+  useEffect(() => {
+    if (!searchInitialized || searchInput.trim() === activeSearch) return;
+    const timer = setTimeout(() => applySearch(searchInput), SEARCH_DELAY);
+    return () => clearTimeout(timer);
+  }, [searchInput, activeSearch, applySearch, searchInitialized]);
 
   const handleClearSearch = () => {
     setSearchInput("");
@@ -236,12 +225,15 @@ function FacultyDirectoryContent() {
     setDetailModalOpen(true);
   };
 
-  const handleOpenComments = (faculty: FacultyItem) => {
-    setDetailModalOpen(false);
-    setCommentsFaculty(faculty);
+  const handleDetailOpenChange = (open: boolean) => {
+    setDetailModalOpen(open);
+    // A ?slug= link lists only that person, so drop it on close to show the full directory.
+    if (!open && urlSlug) {
+      window.history.replaceState(null, "", "/faculty");
+    }
   };
 
-  const updateFaculty = useCallback((id: string, patch: Pick<FacultyItem, "commentCount" | "ratingSummary">) => {
+  const updateFaculty = useCallback((id: string, patch: Partial<Pick<FacultyItem, "commentCount" | "ratingSummary">>) => {
     const update = <T extends FacultyItem | StaffItem>(item: T) =>
       "slug" in item && (item._id === id || item.slug === id) ? { ...item, ...patch } : item;
     setItems(current => current.map(update));
@@ -249,10 +241,10 @@ function FacultyDirectoryContent() {
     setSelectedFaculty(current => current && update(current));
   }, []);
 
-  const commentSlug = commentsFaculty?.slug || commentsFaculty?._id;
+  const selectedSlug = selectedFaculty?.slug || selectedFaculty?._id;
   const handleCommentCountChange = useCallback((commentCount: number) => {
-    if (commentSlug) updateFaculty(commentSlug, { commentCount });
-  }, [commentSlug, updateFaculty]);
+    if (selectedSlug) updateFaculty(selectedSlug, { commentCount });
+  }, [selectedSlug, updateFaculty]);
 
   const handleRateFaculty = (faculty: FacultyItem) => {
     setRatingFaculty(faculty);
@@ -262,6 +254,9 @@ function FacultyDirectoryContent() {
   const handleRatingSuccess = (facultyId: string, ratingSummary: FacultyRatingSummary) => {
     updateFaculty(facultyId, { ratingSummary });
   };
+
+  // Search results already include the student's own faculty.
+  const showMyFaculty = isAuthenticated && tab === "faculty" && !activeSearch && myFaculty.length > 0;
 
   return (
     <div className={isAuthenticated ? "w-full space-y-6 pb-20" : "mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6"}>
@@ -273,106 +268,73 @@ function FacultyDirectoryContent() {
           </Button>
         </header>
       )}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-end gap-4">
-
-        <Tabs value={tab} onValueChange={val => { setTab(val === "staff" ? "staff" : "faculty"); handleClearSearch(); }} className="w-full md:w-auto">
-          <TabsList className="grid w-full md:w-64 grid-cols-2">
-            <TabsTrigger value="faculty" className="text-xs sm:text-sm flex items-center gap-2">
-              <GraduationCap className="w-4 h-4" />
-              Faculty
+      <div className="flex flex-col gap-3 lg:flex-row">
+        <Tabs value={tab} onValueChange={val => { setTab(val === "staff" ? "staff" : "faculty"); handleClearSearch(); }}>
+          <TabsList className="grid w-full grid-cols-2 lg:w-56">
+            <TabsTrigger value="faculty" className="gap-2">
+              <GraduationCap className="h-4 w-4" /> Faculty
             </TabsTrigger>
-            <TabsTrigger value="staff" className="text-xs sm:text-sm flex items-center gap-2">
-              <Users className="w-4 h-4" />
-              Staff
+            <TabsTrigger value="staff" className="gap-2">
+              <Users className="h-4 w-4" /> Staff
             </TabsTrigger>
           </TabsList>
         </Tabs>
-      </div>
-
-      <div className="flex flex-col sm:flex-row gap-2">
-        <form onSubmit={handleManualSearch} className="flex flex-1 gap-2">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder={`Search ${tab === "faculty" ? "faculty by name, dept, designation..." : "staff members..."}`}
-              className="pl-9 pr-4"
-            />
-          </div>
-          <Button type="submit">Search</Button>
-          {activeSearch && (
-            <Button type="button" variant="outline" onClick={handleClearSearch}>
-              Clear
-            </Button>
-          )}
+        <form
+          onSubmit={(event) => { event.preventDefault(); applySearch(searchInput); }}
+          className="relative min-w-0 flex-1"
+        >
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            type="search"
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+            placeholder={tab === "faculty" ? "Search name or department" : "Search staff"}
+            aria-label={tab === "faculty" ? "Search faculty" : "Search staff"}
+            className="h-11 pl-10"
+          />
         </form>
-
-        {tab === "faculty" && (
-          <div className="w-full sm:w-auto">
-            <Select value={sortBy} onValueChange={val => setSortBy(val === "rating_high" || val === "rating_low" ? val : "default")}>
-              <SelectTrigger className="w-full sm:w-[170px] text-xs h-10">
-                <ArrowUpDown className="w-3.5 h-3.5 mr-1.5 text-muted-foreground" />
-                <SelectValue placeholder="Sort by" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="default">Default</SelectItem>
-                <SelectItem value="rating_high">Highest Rated</SelectItem>
-                <SelectItem value="rating_low">Lowest Rated</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        )}
       </div>
 
-      {isAuthenticated && tab === "faculty" && displayedMyFaculty.length > 0 && (
-        <div className="rounded-xl border border-border/70 bg-card/60 p-3.5 sm:p-4 shadow-sm transition-all">
-          <button
-            type="button"
-            onClick={() => setIsMyFacultyOpen((prev) => !prev)}
-            className="flex w-full items-center justify-between text-left group cursor-pointer"
-          >
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-primary/10 text-primary group-hover:bg-primary/20 transition-colors">
-                <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5" />
-              </div>
-              <span className="text-base sm:text-lg font-bold tracking-tight text-foreground group-hover:text-primary transition-colors">
-                My Faculty
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">
-              <span>{isMyFacultyOpen ? "Collapse" : "Expand"}</span>
-              <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isMyFacultyOpen ? "rotate-180" : ""}`} />
-            </div>
-          </button>
-
-          {isMyFacultyOpen && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pt-4 border-t border-border/50 mt-3 animate-in fade-in-50 duration-200">
-              {displayedMyFaculty.map((item) => (
-                <FacultyCard
-                  key={`my-${item._id || item.slug}`}
-                  faculty={item}
-                  onSelect={handleSelectFaculty}
-                  onComment={handleOpenComments}
-                  onRate={handleRateFaculty}
-                />
-              ))}
-            </div>
-          )}
-        </div>
+      {showMyFaculty && (
+        <section className="space-y-3">
+          <h2 className="font-semibold">
+            My faculty <span className="font-normal text-muted-foreground">({myFaculty.length})</span>
+          </h2>
+          <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2">
+            {myFaculty.map((item) => (
+              <FacultyCard
+                key={item._id || item.slug}
+                faculty={item}
+                onSelect={handleSelectFaculty}
+                onRate={handleRateFaculty}
+                className="w-[280px] shrink-0 snap-start"
+              />
+            ))}
+          </div>
+        </section>
       )}
 
-      {isAuthenticated && tab === "faculty" && displayedMyFaculty.length > 0 && isMyFacultyOpen && (
-        <div className="flex items-center justify-between pt-1">
-          <h2 className="text-base sm:text-lg font-semibold tracking-tight text-foreground flex items-center gap-2">
-            <Users className="w-4 h-4 text-muted-foreground" />
-            <span>All Faculty Directory</span>
+      {tab === "faculty" && (
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="min-w-0 truncate font-semibold">
+            {activeSearch ? "Results" : "All faculty"}
           </h2>
+          <Select value={sortBy} onValueChange={(value) => setSortBy(value as FacultySort)}>
+            <SelectTrigger aria-label="Sort faculty" className="h-10 w-auto shrink-0 gap-2">
+              <ArrowUpDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end">
+              {SORT_OPTIONS.map(({ value, label }) => (
+                <SelectItem key={value} value={value}>{label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       )}
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" role="status" aria-label="Loading directory">
+        <div className={GRID} role="status" aria-label="Loading directory">
           {Array.from({ length: 8 }, (_, index) => <FacultyCardSkeleton key={index} />)}
         </div>
       ) : items.length === 0 ? (
@@ -383,14 +345,13 @@ function FacultyDirectoryContent() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div className={GRID}>
           {items.map((item) => (
             tab === "faculty" ? (
               <FacultyCard
                 key={item._id || item.name}
                 faculty={item as FacultyItem}
                 onSelect={handleSelectFaculty}
-                onComment={handleOpenComments}
                 onRate={handleRateFaculty}
               />
             ) : (
@@ -404,7 +365,7 @@ function FacultyDirectoryContent() {
       )}
 
       {loadingMore && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" role="status" aria-label="Loading more faculty">
+        <div className={GRID} role="status" aria-label="Loading more faculty">
           {Array.from({ length: 4 }, (_, index) => <FacultyCardSkeleton key={index} />)}
         </div>
       )}
@@ -414,19 +375,10 @@ function FacultyDirectoryContent() {
       <FacultyDetailModal
         faculty={selectedFaculty}
         open={detailModalOpen}
-        onOpenChange={setDetailModalOpen}
+        onOpenChange={handleDetailOpenChange}
         onRateClick={handleRateFaculty}
+        onCommentCountChange={handleCommentCountChange}
       />
-
-      {commentsFaculty && commentSlug && (
-        <FacultyCommentsDialog
-          key={commentSlug}
-          facultyName={commentsFaculty.name}
-          facultySlug={commentSlug}
-          onClose={() => setCommentsFaculty(null)}
-          onCountChange={handleCommentCountChange}
-        />
-      )}
 
       <FacultyRatingModal
         faculty={ratingFaculty}

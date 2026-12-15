@@ -2,11 +2,11 @@
 
 import { useLocalStorageContext } from "@/context/LocalStorageContext";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Loader2, MessageCircle, Send, ThumbsDown, ThumbsUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogWindowClose } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SubCard } from "@/components/ui/sub-card";
 import { Textarea } from "@/components/ui/textarea";
 import { useFacultyComments } from "@/hooks/faculty/useFacultyComments";
 import { COMMENT_LIMIT, REPLY_LIMIT } from "@/validators/faculty/comments";
@@ -79,11 +79,20 @@ function CommentSkeleton({ rows = 2, compact = false }: { rows?: number; compact
   );
 }
 
-function Replies({ slug, parent }: Required<Pick<ThreadProps, "slug" | "parent">>) {
+function Replies({
+  slug,
+  parent,
+  onCountChange,
+}: {
+  slug: string;
+  parent: CommentEntry;
+  onCountChange: (commentId: string, count: number) => void;
+}) {
   const [open, setOpen] = useState(false);
   // Once opened the thread stays mounted (just hidden) so loaded replies and the reply draft survive collapsing.
   const [opened, setOpened] = useState(false);
-  const [count, setCount] = useState(parent.replyCount ?? 0);
+  const count = parent.replyCount ?? 0;
+  const handleCount = useCallback((value: number) => onCountChange(parent.id, value), [onCountChange, parent.id]);
 
   return (
     <>
@@ -102,7 +111,7 @@ function Replies({ slug, parent }: Required<Pick<ThreadProps, "slug" | "parent">
       </Button>
       {opened && (
         <div hidden={!open} className="mt-2 w-full border-l-2 pl-3 sm:ml-4">
-          <CommentThread slug={slug} parent={parent} onCountChange={setCount} />
+          <CommentThread slug={slug} parent={parent} onCountChange={handleCount} />
         </div>
       )}
     </>
@@ -110,7 +119,7 @@ function Replies({ slug, parent }: Required<Pick<ThreadProps, "slug" | "parent">
 }
 
 function CommentThread({ slug, parent, onCountChange }: ThreadProps) {
-  const { isAuthenticated, page, loading, submitting, pending, load, submit, vote } = useFacultyComments(
+  const { isAuthenticated, page, loading, submitting, pending, load, submit, vote, setReplyCount } = useFacultyComments(
     slug,
     parent?.id,
   );
@@ -184,7 +193,7 @@ function CommentThread({ slug, parent, onCountChange }: ThreadProps) {
                   {value === "like" ? entry.likes : entry.dislikes}
                 </Button>
               ))}
-              {!parent && <Replies slug={slug} parent={entry} />}
+              {!parent && <Replies slug={slug} parent={entry} onCountChange={setReplyCount} />}
             </div>
           </article>
         ))}
@@ -206,63 +215,29 @@ function CommentThread({ slug, parent, onCountChange }: ThreadProps) {
   );
 }
 
-export function FacultyCommentsDialog({
-  facultyName,
-  facultySlug,
-  onClose,
+/** Comments for one faculty member, with the one-time guidelines shown first. */
+export function FacultyCommentsPanel({
+  slug,
   onCountChange,
 }: {
-  facultyName: string;
-  facultySlug: string;
-  onClose: () => void;
-  onCountChange: (count: number) => void;
+  slug: string;
+  onCountChange?: (count: number) => void;
 }) {
   const { settings, updateSettings, ready } = useLocalStorageContext();
-  const showGuidelines = !settings.facultyGuidelinesSeen;
-  const acknowledge = () => updateSettings({ facultyGuidelinesSeen: true });
 
-  if (!ready) return null;
+  if (!ready) return <CommentSkeleton rows={3} />;
+  if (settings.facultyGuidelinesSeen) return <CommentThread slug={slug} onCountChange={onCountChange} />;
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) {
-          if (showGuidelines) acknowledge();
-          onClose();
-        }
-      }}
-    >
-      <DialogContent
-        className={
-          "flex max-h-[88dvh] w-[94vw] flex-col rounded-xl " + (showGuidelines ? "max-w-md" : "max-w-3xl")
-        }
-      >
-        <DialogHeader className="pr-5">
-          <DialogTitle>
-            {showGuidelines ? "Keep faculty feedback respectful" : "Comments for " + facultyName}
-          </DialogTitle>
-          <DialogWindowClose />
-        </DialogHeader>
-        <div className="min-h-0 overflow-y-auto">
-          {showGuidelines ? (
-            <div className="space-y-4 text-sm text-muted-foreground">
-              <p>
-                Share constructive feedback about your experience. Avoid personal attacks and private information.
-              </p>
-              <p>
-                Comments and replies are public and appear under a random alias. You cannot remove them through the
-                app.
-              </p>
-              <Button className="w-full" onClick={acknowledge}>
-                I understand
-              </Button>
-            </div>
-          ) : (
-            <CommentThread slug={facultySlug} onCountChange={onCountChange} />
-          )}
-        </div>
-      </DialogContent>
-    </Dialog>
+    <SubCard className="space-y-3 text-sm text-muted-foreground">
+      <p className="font-semibold text-foreground">Keep faculty feedback respectful</p>
+      <p>Share constructive feedback about your experience. Avoid personal attacks and private information.</p>
+      <p>
+        Comments and replies are public and appear under a random alias. You cannot remove them through the app.
+      </p>
+      <Button className="w-full" onClick={() => updateSettings({ facultyGuidelinesSeen: true })}>
+        I understand, show comments
+      </Button>
+    </SubCard>
   );
 }
