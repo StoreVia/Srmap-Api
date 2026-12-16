@@ -1,16 +1,6 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/config/metadata";
 
-export const metadata: Metadata = {
-  title: "Settings",
-  description: "Manage your SRMAP API account settings, preferences, startup page, and notification options.",
-  alternates: {
-    canonical: "https://srmapi.mrpan.in/settings",
-  },
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+export const metadata = pageMetadata("/settings");
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

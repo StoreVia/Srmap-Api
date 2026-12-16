@@ -1,18 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/config/metadata";
 import PolicyPage, { passwordProtection } from "@/components/page/legal/PolicyPage";
 
-export const metadata: Metadata = {
-  title: "Terms and Conditions",
-  description: "Read the terms for SRMAPI, including automated portal access, academic tools, public discussions and study materials.",
-  alternates: {
-    canonical: "https://srmapi.mrpan.in/terms",
-  },
-  openGraph: {
-    title: "Terms and Conditions | SRMAP API",
-    description: "Read the terms for SRMAPI, including automated portal access, academic tools, public discussions and study materials.",
-    url: "https://srmapi.mrpan.in/terms",
-  },
-};
+export const metadata = pageMetadata("/terms");
 
 const sections = [
   {

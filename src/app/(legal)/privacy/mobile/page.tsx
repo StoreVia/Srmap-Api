@@ -1,18 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/config/metadata";
 import PolicyPage from "@/components/page/legal/PolicyPage";
 
-export const metadata: Metadata = {
-  title: "Mobile App Privacy Policy",
-  description: "How the SRMAPI app handles university sign-in, saved accounts, academic records and analytics.",
-  alternates: {
-    canonical: "https://srmapi.mrpan.in/privacy/mobile",
-  },
-  openGraph: {
-    title: "Mobile App Privacy Policy | SRMAP API",
-    description: "How the SRMAPI app handles university sign-in, saved accounts, academic records and analytics.",
-    url: "https://srmapi.mrpan.in/privacy/mobile",
-  },
-};
+export const metadata = pageMetadata("/privacy/mobile");
 
 const sections = [
   {

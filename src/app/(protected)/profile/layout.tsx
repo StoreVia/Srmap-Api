@@ -1,16 +1,6 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/config/metadata";
 
-export const metadata: Metadata = {
-  title: "My Profile",
-  description: "View your SRMAP API student profile, registration details, academic information, and account settings.",
-  alternates: {
-    canonical: "https://srmapi.mrpan.in/profile",
-  },
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+export const metadata = pageMetadata("/profile");
 
 export default function ProfileLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

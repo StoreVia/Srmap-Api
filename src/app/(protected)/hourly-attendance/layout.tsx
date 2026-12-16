@@ -1,10 +1,6 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/config/metadata";
 
-export const metadata: Metadata = {
-  title: "Hourly Attendance",
-  description: "View your attendance by date and class period.",
-  robots: { index: false, follow: false },
-};
+export const metadata = pageMetadata("/hourly-attendance");
 
 export default function HourlyAttendanceLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

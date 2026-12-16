@@ -1,18 +1,7 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/config/metadata";
 import PolicyPage, { passwordProtection } from "@/components/page/legal/PolicyPage";
 
-export const metadata: Metadata = {
-  title: "Website Privacy Policy",
-  description: "How SRMAPI handles sign-in, academic records, automatic marks comparisons, public posts, sharing and account deletion.",
-  alternates: {
-    canonical: "https://srmapi.mrpan.in/privacy",
-  },
-  openGraph: {
-    title: "Website Privacy Policy | SRMAP API",
-    description: "How SRMAPI handles sign-in, academic records, automatic marks comparisons, public posts, sharing and account deletion.",
-    url: "https://srmapi.mrpan.in/privacy",
-  },
-};
+export const metadata = pageMetadata("/privacy");
 
 const sections = [
   {

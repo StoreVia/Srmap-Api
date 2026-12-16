@@ -1,16 +1,9 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { siteUrl } from "@/config/metadata";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = "https://srmapi.mrpan.in";
-
   return {
-    rules: [
-      {
-        userAgent: "*",
-        allow: "/",
-        disallow: ["/admin/", "/api/", "/profile/", "/settings/"],
-      },
-    ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/api/", "/profile", "/settings"] },
+    sitemap: new URL("/sitemap.xml", siteUrl).href,
   };
 }
