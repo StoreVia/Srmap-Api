@@ -10,7 +10,7 @@ export const useSessionValidator = () => {
     const sessionId = profile?.sessionId || "";
     const sessionTime = profile?.sessionTime;
 
-    const [sessionValid, setSessionValid] = useState(false);
+    const [sessionValid, setSessionValid] = useState(() => Boolean(sessionId && sessionTime && isSessionValid(sessionTime)));
 
     useEffect(() => {
         if (!sessionId || !sessionTime) {

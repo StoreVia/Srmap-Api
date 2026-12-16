@@ -1,6 +1,7 @@
 {
   "/feedback": false,
   "/attendance": true,
+  "/hourly-attendance": true,
   "/timetable": true,
   "/markattendance": true,
   "/exams": true,

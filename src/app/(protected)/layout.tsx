@@ -21,6 +21,7 @@ function ProtectedDashboardLayoutContent({ children }: { children: React.ReactNo
   const fetchLoadingStartedAt = useRef<number | null>(null);
   const publicRoutes = ["/", "/aboutus", "/faculty", "/github", "/apps"];
   const isPublicRoute = publicRoutes.includes(pathname);
+  const skipFetchLoader = pathname === "/hourly-attendance";
 
   useEffect(() => {
     if (isLoading) return;
@@ -47,7 +48,7 @@ function ProtectedDashboardLayoutContent({ children }: { children: React.ReactNo
   }, [isAuthenticated, initialized, isLoading, isPublicRoute, pathname, searchParams, router]);
 
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (!isAuthenticated || skipFetchLoader) {
       fetchLoadingStartedAt.current = null;
       setShowFetchLoading(false);
       return;
@@ -73,10 +74,10 @@ function ProtectedDashboardLayoutContent({ children }: { children: React.ReactNo
     }, remaining);
 
     return () => clearTimeout(timer);
-  }, [checked, initialized, isAuthenticated, isLoading, ready]);
+  }, [checked, initialized, isAuthenticated, isLoading, ready, skipFetchLoader]);
 
   if (!checked || isLoading || !ready) return <SplashScreen />;
-  if (isAuthenticated && (!initialized || showFetchLoading)) return <FetchClient />;
+  if (isAuthenticated && !skipFetchLoader && (!initialized || showFetchLoading)) return <FetchClient />;
   if (isPublicRoute && !isAuthenticated) return <>{children}</>;
   
   return <DashboardLayout>{children}</DashboardLayout>;

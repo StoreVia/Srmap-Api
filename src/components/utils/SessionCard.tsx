@@ -7,7 +7,12 @@ import { Button } from "@/components/ui/button";
 import { useStudentData } from "@/context/StudentContext";
 import { useSessionValidator } from "@/hooks/auth/useSessionValidator";
 
-const SessionCard = () => {
+interface SessionOptions {
+  sessionOnly?: boolean;
+  onStarted?: () => void;
+}
+
+const SessionCard = ({ sessionOnly, onStarted }: SessionOptions) => {
   const { toast } = useToast();
   const { initiateSession } = useStudentData();
   const { sessionValid } = useSessionValidator();
@@ -16,7 +21,8 @@ const SessionCard = () => {
   const handleFetchData = async () => {
     setLoadingFetch(true);
     try {
-      const res = await initiateSession();
+      const res = await initiateSession({ sessionOnly });
+      if (res) onStarted?.();
       if (!res) toast({ variant: "destructive", title: "Error", description: "Failed to initiate session. SRM server might be unreachable." });
     } catch (err) {
       if (axios.isAxiosError(err)) {
@@ -30,7 +36,7 @@ const SessionCard = () => {
     }
   };
 
-  if (sessionValid) return null;
+  if (sessionValid && !onStarted) return null;
 
   return (
     <div className="flex justify-center py-2">
@@ -48,13 +54,13 @@ const SessionCard = () => {
   );
 };
 
-export function SessionPrompt({ description }: { description: string }) {
+export function SessionPrompt({ description, ...options }: SessionOptions & { description: string }) {
   return (
     <section className="portal-panel mx-auto max-w-xl p-6 text-center sm:p-9">
       <span className="portal-icon"><LockKeyhole className="size-5" /></span>
       <h2 className="mt-4 text-xl font-semibold tracking-tight">Session required</h2>
       <p className="mb-4 mt-1.5 text-sm text-muted-foreground">{description}</p>
-      <SessionCard />
+      <SessionCard {...options} />
     </section>
   );
 }

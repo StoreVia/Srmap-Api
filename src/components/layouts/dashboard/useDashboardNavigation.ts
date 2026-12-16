@@ -3,7 +3,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { MenuItem } from "./types";
 import routePrefetch from "@/config/route-prefetch.json";
-import { List, Calendar, Video, ListChecks, Building, FileSpreadsheet, Folder, Calculator, CalendarDays, Library, User, Settings, Users, Shield, Gamepad2, GraduationCap, BarChart3 } from "lucide-react";
+import { List, Clock3, Calendar, Video, ListChecks, Building, FileSpreadsheet, Folder, Calculator, CalendarDays, Library, User, Settings, Users, Shield, Gamepad2, GraduationCap, BarChart3 } from "lucide-react";
 
 export function useDashboardNavigation() {
   const pathname = usePathname();
@@ -15,6 +15,7 @@ export function useDashboardNavigation() {
     const baseMenu: MenuItem[] = [
       { title: "Resources", group: "Campus", shortTitle: "Files", path: "/resources", icon: Folder },
       { title: "Attendance Details", shortTitle: "Attendance", path: "/attendance", icon: List },
+      { title: "Hourly Attendance", shortTitle: "Hourly", path: "/hourly-attendance", icon: Clock3 },
       { title: "Timetable", shortTitle: "Timetable", path: "/timetable", icon: Calendar },
       { title: "Mark Attendance", shortTitle: "Mark Code", path: "/markattendance", icon: ListChecks },
       { title: "Vacant Rooms", shortTitle: "Rooms", path: "/vacant", icon: Building },

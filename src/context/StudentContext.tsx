@@ -1,5 +1,6 @@
 "use client";
 import { useCallback } from "react";
+import { usePathname } from "next/navigation";
 import { toast } from "@/hooks/utils/useToast";
 import { useAuth } from "@/context/AuthContext";
 import API from "@/lib/api/axiosClient";
@@ -29,6 +30,8 @@ function StudentAccountProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<any>(null);
   const [loadCachedDataPrompt, setLoadCachedDataPrompt] = useState(false);
 
+  const sessionOnlyPage = usePathname() === "/hourly-attendance";
+  const dashboardStarted = React.useRef(false);
   const hasFetchedOnLoadRef = React.useRef(false);
 
   const loadDataToState = async (data: any) => {
@@ -100,15 +103,23 @@ function StudentAccountProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lProfile.data, fetchFreshData, updateActiveAccount]);
 
-  const initiateSession = useCallback(async (): Promise<{ sessionId?: string; sessionTime?: string; } | null> => {
+  const initiateSession = useCallback(async ({ sessionOnly = false } = {}): Promise<{ sessionId?: string; sessionTime?: string; } | null> => {
     try {
       const res = await API.get('/srmapi/initiate/session');
       const { sessionId: newSessionId, sessionTime: newSessionTime } = res.data;
+
+      if (sessionOnly) {
+        if (!newSessionId || !newSessionTime) return null;
+        const session = { sessionId: newSessionId, sessionTime: newSessionTime };
+        updateActiveAccount(session);
+        return session;
+      }
 
       updateActiveAccount({ sessionId: newSessionId, sessionTime: newSessionTime, hasCachedData: false });
       await fetchFreshData({ sessionId: newSessionId, sessionTime: newSessionTime });
       return { sessionId: newSessionId, sessionTime: newSessionTime };
     } catch (err) {
+      if (sessionOnly) throw err;
       const errMsg = extractErrorMessage(err);
       if (errMsg.includes("SRM server is unreachable") || errMsg.includes("Network Error") || errMsg.includes("timeout") || lProfile.data) {
         setLoadCachedDataPrompt(true);
@@ -162,12 +173,22 @@ function StudentAccountProvider({ children }: { children: ReactNode }) {
   }, [logout, lProfile.data, lProfile.sessionId, lProfile.sessionTime, lProfile.accessToken, lProfile.hasCachedData, fetchFreshData, initiateSession]);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated) {
+      dashboardStarted.current = false;
+      return;
+    }
+    if (dashboardStarted.current) return;
+    if (sessionOnlyPage) {
+      if (lProfile.data) loadDataToState(lProfile.data);
+      else setInitialized(true);
+      return;
+    }
+    dashboardStarted.current = true;
     hasFetchedOnLoadRef.current = false;
     setInitialized(false);
     initializeStudentData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated, lProfile.activeAccountId]);
+  }, [isAuthenticated, lProfile.activeAccountId, sessionOnlyPage]);
 
   return (
     <StudentDataContext.Provider

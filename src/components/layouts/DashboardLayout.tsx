@@ -78,7 +78,7 @@ const DashboardContent: React.FC<DashboardLayoutProps> = ({ children }) => {
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative">
         {/* Pinned Sticky Top Header Stack - NEVER scrolls off-screen */}
         <div className="sticky top-0 z-30 w-full shrink-0 bg-background/90 backdrop-blur-xl border-b border-white/[0.08]">
-          <CachedDataBanner />
+          {pathname !== "/hourly-attendance" && <CachedDataBanner />}
 
           <motion.div
             animate={{ opacity: activeToast ? 0 : 1 }}

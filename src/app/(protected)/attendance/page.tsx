@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef, useMemo } from "react";
+import Link from "next/link";
 import API from "@/lib/api/axiosClient";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/utils/useToast";
@@ -15,7 +16,7 @@ import { MultiDateSelectDialog } from "@/components/page/timetable/MultiDateSele
 import { WhatIfAbsentButton } from "@/components/page/timetable/WhatIfAbsentButton";
 import AttendanceCard from "@/components/page/attendance/AttendanceCard";
 import { mapManyToAttendanceShape } from "@/shared/utils/attendance";
-import { History, ArrowUpDown, ArrowUp, ArrowDown, Loader2, RotateCcw, MoreVertical } from "lucide-react";
+import { Clock3, History, ArrowUpDown, ArrowUp, ArrowDown, Loader2, RotateCcw, MoreVertical } from "lucide-react";
 import { AttendanceHistoryDialog } from "@/components/page/attendance/AttendanceHistoryDialog";
 import {
   DropdownMenu,
@@ -291,6 +292,13 @@ const AttendanceDetails = () => {
               <span className="hidden sm:inline">Reset</span>
             </Button>
           )}
+
+          <Button asChild variant="outline" size="sm" className="gap-1 px-2 text-xs sm:px-3">
+            <Link href="/hourly-attendance" aria-label="Hourly attendance">
+              <Clock3 />
+              Hourly
+            </Link>
+          </Button>
 
           <WhatIfAbsentButton
             isSimulationActive={isSimulationActive}
