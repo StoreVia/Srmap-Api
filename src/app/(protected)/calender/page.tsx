@@ -171,7 +171,7 @@ const AcademicCalendar = () => {
     <div className="w-full">
       <div className="mb-4 sm:mb-6">
         <h2 className="portal-heading mb-2">
-          Academic Calendar AY 2025-26
+          Academic Calendar AY 2026-27
         </h2>
         <p className="text-muted-foreground text-xs sm:text-sm md:text-base">
           SRM University-AP, Andhra Pradesh – Applicable to all programs of UG,
@@ -204,7 +204,7 @@ const AcademicCalendar = () => {
                   Odd Semester Schedule
                 </CardTitle>
                 <CardDescription className="text-xs sm:text-sm">
-                  Academic Year 2025-26
+                  Academic Year 2026-27
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-3 sm:p-4 md:p-6">
@@ -224,7 +224,7 @@ const AcademicCalendar = () => {
                   Holidays – Odd Semester
                 </CardTitle>
                 <CardDescription className="text-xs sm:text-sm">
-                  AY 2025-26
+                  AY 2026-27
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-3 sm:p-4 md:p-6">
@@ -248,7 +248,7 @@ const AcademicCalendar = () => {
                   Even Semester Schedule
                 </CardTitle>
                 <CardDescription className="text-xs sm:text-sm">
-                  Academic Year 2025-26
+                  Academic Year 2026-27
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-3 sm:p-4 md:p-6">
@@ -268,7 +268,7 @@ const AcademicCalendar = () => {
                   Holidays – Even Semester
                 </CardTitle>
                 <CardDescription className="text-xs sm:text-sm">
-                  AY 2025-26
+                  AY 2026-27
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-3 sm:p-4 md:p-6">
@@ -291,12 +291,17 @@ const AcademicCalendar = () => {
                 Summer Term Schedule (Optional)
               </CardTitle>
               <CardDescription className="text-xs sm:text-sm">
-                Academic Year 2025-26
+                Academic Year 2026-27
               </CardDescription>
             </CardHeader>
             <CardContent className="p-3 sm:p-4 md:p-6">
               <ScrollArea className="h-[250px] sm:h-[300px] md:h-[350px] pr-3">
                 <div className="space-y-2 sm:space-y-3">
+                  {calendarData.summerTermData.length === 0 && (
+                    <p className="text-sm text-muted-foreground">
+                      The amended academic calendar doesn&apos;t list summer term dates.
+                    </p>
+                  )}
                   {calendarData.summerTermData.map((item, index) =>
                     renderEventCard(item, index, "summer")
                   )}

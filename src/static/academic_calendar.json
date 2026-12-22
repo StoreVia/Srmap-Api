@@ -20,339 +20,320 @@
     },
     {
       "id": 4,
-      "details": "Convocation-2026 (Tentative)",
-      "date": "01.08.2026",
-      "day": "Saturday"
-    },
-    {
-      "id": 5,
       "details": "Commencement of Classes",
       "date": "03.08.2026",
       "day": "Monday"
     },
     {
-      "id": 6,
+      "id": 5,
       "details": "Last Date for the Re-registration of the Arrear Courses",
       "date": "06.08.2026",
       "day": "Thursday"
     },
     {
-      "id": 7,
+      "id": 6,
       "details": "Last date of Academic and Course Registration with Late Fee",
       "date": "17.08.2026",
       "day": "Monday"
     },
     {
-      "id": 8,
+      "id": 7,
       "details": "Issue of Struck off notice and course registration with readmission fee",
       "date": "18.08.2026",
       "day": "Tuesday"
     },
     {
-      "id": 9,
+      "id": 8,
       "details": "Last Date to Enter CLA-1 Marks in ERP",
       "date": "23.09.2026",
       "day": "Wednesday"
     },
     {
-      "id": 10,
+      "id": 9,
       "details": "Midterm Examinations/ Assessments",
       "date": "05.10.2026 - 08.10.2026",
       "day": "Monday - Thursday"
     },
     {
-      "id": 11,
+      "id": 10,
       "details": "Last Date to Enter Midterm Marks in ERP",
       "date": "15.10.2026",
       "day": "Thursday"
     },
     {
-      "id": 12,
+      "id": 11,
       "details": "Date of Release of End Term Exam Schedule",
       "date": "26.10.2026",
       "day": "Monday"
     },
     {
-      "id": 13,
+      "id": 12,
       "details": "Window for filling End-Term Feedback",
       "date": "28.10.2026 - 05.11.2026",
       "day": "Wednesday - Thursday"
     },
     {
-      "id": 14,
+      "id": 13,
       "details": "Examination Registration",
       "date": "29.10.2026 - 06.11.2026",
       "day": "Thursday - Friday"
     },
     {
-      "id": 15,
+      "id": 14,
       "details": "Last Date to Enter CLA-2 Marks in ERP",
       "date": "02.11.2026",
       "day": "Monday"
     },
     {
-      "id": 16,
+      "id": 15,
       "details": "Window for Semester Practical Examinations",
       "date": "13.11.2026 - 27.11.2026",
       "day": "Friday - Friday"
     },
     {
-      "id": 17,
+      "id": 16,
       "details": "Last Date to Enter CLA-3 Marks in ERP",
       "date": "27.11.2026",
       "day": "Friday"
     },
     {
-      "id": 18,
+      "id": 17,
       "details": "Last Day of Teaching",
       "date": "30.11.2026",
       "day": "Monday"
     },
     {
-      "id": 19,
+      "id": 18,
       "details": "Last Date for Submission of Assessment Marks of Project/ Seminar/ Internship/ Practical Courses",
       "date": "30.11.2026",
       "day": "Monday"
     },
     {
-      "id": 20,
+      "id": 19,
       "details": "Publishing Students Attendance Shortage",
       "date": "02.12.2026",
       "day": "Wednesday"
     },
     {
+      "id": 20,
+      "details": "Convocation-2026",
+      "date": "08.12.2026",
+      "day": "Tuesday"
+    },
+    {
       "id": 21,
-      "details": "Window for End-Term Examinations",
-      "date": "07.12.2026 - 21.12.2026",
-      "day": "Monday - Monday"
+      "details": "Window for Regular & Arrear End-Term Examinations",
+      "date": "05.01.2027 - 23.01.2027",
+      "day": "Tuesday - Saturday"
     },
     {
       "id": 22,
       "details": "Window for End-Term Examinations Grade Submission to the office of Controller of Examinations",
-      "date": "10.12.2026 - 26.12.2026",
-      "day": "Thursday - Saturday"
+      "date": "08.01.2027 - 28.01.2027",
+      "day": "Friday - Thursday"
     },
     {
       "id": 23,
-      "details": "Window for End-Semester Arrear Examinations",
-      "date": "22.12.2026 - 31.12.2026",
-      "day": "Tuesday - Thursday"
-    },
-    {
-      "id": 24,
-      "details": "Date of Result Declaration",
-      "date": "05.01.2027",
-      "day": "Tuesday"
-    },
-    {
-      "id": 25,
       "details": "Last Date to Submit the Course Files by Faculty to the Respective Departments",
       "date": "12.01.2027",
       "day": "Tuesday"
     },
     {
-      "id": 26,
-      "details": "Faculty Semester Data Submission in Intranet Portal",
+      "id": 24,
+      "details": "Last Date for Faculty Semester Data Submission in Intranet Portal",
       "date": "12.01.2027",
       "day": "Tuesday"
     },
     {
-      "id": 27,
+      "id": 25,
+      "details": "Date of Result Declaration",
+      "date": "06.02.2027",
+      "day": "Saturday"
+    },
+    {
+      "id": 26,
       "details": "Last Date to Apply for End-term Re-evaluation",
-      "date": "15.01.2027",
+      "date": "12.02.2027",
       "day": "Friday"
     },
     {
-      "id": 28,
+      "id": 27,
       "details": "Winter Break for Students",
-      "date": "22.12.2026 - 03.01.2027",
-      "day": "Tuesday - Sunday"
+      "date": "07.12.2026 - 03.01.2027",
+      "day": "Monday - Sunday"
     }
   ],
   "evenSemesterData": [
     {
       "id": 1,
-      "details": "Semester Course Pre-Registration/Course Choice Filling",
-      "date": "23.11.2026",
-      "day": "Monday"
+      "details": "Commencement of Academic Registration",
+      "date": "30.12.2026",
+      "day": "Wednesday"
     },
     {
       "id": 2,
-      "details": "Commencement of Academic Registration",
-      "date": "14.12.2026",
-      "day": "Tuesday"
-    },
-    {
-      "id": 3,
       "details": "Finalization of Timetable",
-      "date": "14.12.2026",
-      "day": "Tuesday"
-    },
-    {
-      "id": 4,
-      "details": "Commencement of Classes",
       "date": "04.01.2027",
       "day": "Monday"
     },
     {
+      "id": 3,
+      "details": "Commencement of Classes",
+      "date": "25.01.2027",
+      "day": "Monday"
+    },
+    {
+      "id": 4,
+      "details": "Last Date for the Re-registration of the Arrear Courses (For 8th Semester B.Tech. Students)",
+      "date": "28.01.2027",
+      "day": "Thursday"
+    },
+    {
       "id": 5,
-      "details": "Last Date for the Re-registration of the Arrear Courses",
-      "date": "07.01.2027",
+      "details": "Last Date for the Re-registration of the Arrear Courses (Except 8th Semester BTech Students)",
+      "date": "11.02.2027",
       "day": "Thursday"
     },
     {
       "id": 6,
-      "details": "Issue of Struck off notice and course registration with readmission fee",
-      "date": "19.01.2027",
-      "day": "Tuesday"
+      "details": "Issue of Struck Off Notice",
+      "date": "10.02.2027",
+      "day": "Wednesday"
     },
     {
       "id": 7,
-      "details": "Last Date to Enter CLA-1 Marks in ERP",
-      "date": "24.02.2027",
-      "day": "Wednesday"
+      "details": "Course Registration with Readmission Fee for Students Issued with Struck Off Notice",
+      "date": "11.02.2027 - 15.02.2027",
+      "day": "Thursday - Monday"
     },
     {
       "id": 8,
-      "details": "Mid-Term Examinations/Assessments",
-      "date": "01.03.2027 - 04.03.2027",
-      "day": "Monday - Thursday"
-    },
-    {
-      "id": 9,
-      "details": "Last Date to Enter Midterm Marks in ERP",
-      "date": "12.03.2027",
-      "day": "Friday"
-    },
-    {
-      "id": 10,
-      "details": "Date of Release of End Term Exam Schedule",
-      "date": "25.03.2027",
-      "day": "Thursday"
-    },
-    {
-      "id": 11,
-      "details": "Window for Filling End-Term Feedback",
-      "date": "31.03.2027 - 08.04.2027",
-      "day": "Wednesday - Thursday"
-    },
-    {
-      "id": 12,
-      "details": "Examination Registration",
-      "date": "01.04.2027 - 09.04.2027",
-      "day": "Thursday - Friday"
-    },
-    {
-      "id": 13,
-      "details": "Last Date to Enter CLA-2 Marks in ERP",
-      "date": "07.04.2027",
-      "day": "Wednesday"
-    },
-    {
-      "id": 14,
-      "details": "Window for Semester Practical Examinations",
-      "date": "13.04.2027 - 29.04.2027",
-      "day": "Tuesday - Thursday"
-    },
-    {
-      "id": 15,
-      "details": "Publishing Students Attendance Shortage",
-      "date": "29.04.2027",
-      "day": "Thursday"
-    },
-    {
-      "id": 16,
-      "details": "Last Date to Enter CLA-3 Marks in ERP",
-      "date": "29.04.2027",
-      "day": "Thursday"
-    },
-    {
-      "id": 17,
-      "details": "Last Day of Teaching",
-      "date": "30.04.2027",
-      "day": "Friday"
-    },
-    {
-      "id": 18,
-      "details": "Last Date for Submission of Assessment Marks of Project/ Seminar/ Internship/ Practical Courses",
-      "date": "03.05.2027",
-      "day": "Monday"
-    },
-    {
-      "id": 19,
-      "details": "Window for End-Term Examinations",
-      "date": "03.05.2027 - 15.05.2027",
-      "day": "Monday - Saturday"
-    },
-    {
-      "id": 20,
-      "details": "Window for End-Term Examinations Grade Submission to the office of Controller of Examinations",
-      "date": "07.05.2027 - 19.05.2027",
-      "day": "Friday - Wednesday"
-    },
-    {
-      "id": 21,
-      "details": "Window for End-Semester Arrear Examinations",
-      "date": "15.05.2027 - 31.05.2027",
-      "day": "Saturday - Monday"
-    },
-    {
-      "id": 22,
-      "details": "Date of Result Declaration",
-      "date": "31.05.2027",
-      "day": "Monday"
-    },
-    {
-      "id": 23,
-      "details": "Last Date to Apply for End-term Re-evaluation",
-      "date": "10.06.2027",
-      "day": "Thursday"
-    },
-    {
-      "id": 24,
-      "details": "Last Date to Submit the Course Files by Faculty to the Respective Departments",
-      "date": "10.06.2027",
-      "day": "Thursday"
-    },
-    {
-      "id": 25,
-      "details": "Faculty Semester Data Submission in Intranet Portal",
-      "date": "10.06.2027",
-      "day": "Thursday"
-    },
-    {
-      "id": 26,
-      "details": "Commencement of Summer Break for Students",
-      "date": "22.05.2027",
-      "day": "Saturday"
-    }
-  ],
-  "summerTermData": [
-    {
-      "id": 1,
-      "details": "Last Date for Summer Term Registration",
-      "date": "01.06.2027",
+      "details": "Last Date to Enter CLA-1 Marks in ERP",
+      "date": "16.03.2027",
       "day": "Tuesday"
     },
     {
-      "id": 2,
-      "details": "Commencement of Classes",
-      "date": "02.06.2027",
+      "id": 9,
+      "details": "Mid-Term Examinations/Assessments",
+      "date": "15.03.2027 - 18.03.2027",
+      "day": "Monday - Thursday"
+    },
+    {
+      "id": 10,
+      "details": "Last Date to Enter Midterm Marks in ERP",
+      "date": "29.03.2027",
+      "day": "Monday"
+    },
+    {
+      "id": 11,
+      "details": "Date of Release of End Term Exam Schedule",
+      "date": "16.04.2027",
+      "day": "Friday"
+    },
+    {
+      "id": 12,
+      "details": "Window for Filling End-Term Feedback",
+      "date": "19.04.2027 - 30.04.2027",
+      "day": "Monday - Friday"
+    },
+    {
+      "id": 13,
+      "details": "Examination Registration",
+      "date": "21.04.2027 - 30.04.2027",
+      "day": "Wednesday - Friday"
+    },
+    {
+      "id": 14,
+      "details": "Last Date to Enter CLA-2 Marks in ERP",
+      "date": "29.04.2027",
+      "day": "Thursday"
+    },
+    {
+      "id": 15,
+      "details": "Window for Semester Practical Examinations",
+      "date": "04.05.2027 - 19.05.2027",
+      "day": "Tuesday - Wednesday"
+    },
+    {
+      "id": 16,
+      "details": "Publishing Students Attendance Shortage",
+      "date": "19.05.2027",
       "day": "Wednesday"
     },
     {
-      "id": 3,
-      "details": "Window for Summer Term Examinations",
-      "date": "02.08.2027 - 04.08.2027",
-      "day": "Monday - Wednesday"
+      "id": 17,
+      "details": "Last Date to Enter CLA-3 Marks in ERP",
+      "date": "19.05.2027",
+      "day": "Wednesday"
     },
     {
-      "id": 4,
+      "id": 18,
+      "details": "Last Day of Teaching",
+      "date": "20.05.2027",
+      "day": "Thursday"
+    },
+    {
+      "id": 19,
+      "details": "Last Date for Submission of Assessment Marks of Project/ Seminar/ Internship/ Practical Courses",
+      "date": "21.05.2027",
+      "day": "Friday"
+    },
+    {
+      "id": 20,
+      "details": "Window for End-Term Examinations",
+      "date": "24.05.2027 - 05.06.2027",
+      "day": "Monday - Saturday"
+    },
+    {
+      "id": 21,
+      "details": "Window for End-Term Examinations Grade Submission to the office of Controller of Examinations",
+      "date": "28.05.2027 - 09.06.2027",
+      "day": "Friday - Wednesday"
+    },
+    {
+      "id": 22,
+      "details": "Window for End-Semester Arrear Examinations",
+      "date": "05.06.2027 - 18.06.2027",
+      "day": "Saturday - Friday"
+    },
+    {
+      "id": 23,
       "details": "Date of Result Declaration",
-      "date": "09.08.2027",
+      "date": "19.06.2027",
+      "day": "Saturday"
+    },
+    {
+      "id": 24,
+      "details": "Last Date to Apply for End-term Re-evaluation",
+      "date": "25.06.2027",
+      "day": "Friday"
+    },
+    {
+      "id": 25,
+      "details": "Last Date to Submit the Course Files by Faculty to the Respective Departments",
+      "date": "30.06.2027",
+      "day": "Wednesday"
+    },
+    {
+      "id": 26,
+      "details": "Last Date for Faculty Semester Data Submission in Intranet Portal",
+      "date": "30.06.2027",
+      "day": "Wednesday"
+    },
+    {
+      "id": 27,
+      "details": "Commencement of Summer Break for Students",
+      "date": "10.06.2027",
+      "day": "Thursday"
+    },
+    {
+      "id": 28,
+      "details": "Commencement of Odd Semester AY 2027-28 classes (Tentative)",
+      "date": "02.08.2027",
       "day": "Monday"
     }
   ],
+  "summerTermData": [],
   "oddSemesterHolidays": [
     {
       "id": 1,
@@ -363,7 +344,7 @@
     {
       "id": 2,
       "occasion": "Eid Milad-Un-Nabi",
-      "date": "26.08.2026",
+      "date": "25.08.2026",
       "day": "Tuesday"
     },
     {
@@ -467,8 +448,8 @@
     {
       "id": 8,
       "occasion": "Ugadi",
-      "date": "08.04.2027",
-      "day": "Thursday"
+      "date": "07.04.2027",
+      "day": "Wednesday"
     },
     {
       "id": 9,
@@ -491,8 +472,8 @@
     {
       "id": 12,
       "occasion": "Muharrum",
-      "date": "15.06.2027",
-      "day": "Tuesday"
+      "date": "16.06.2027",
+      "day": "Wednesday"
     },
     {
       "id": 13,
@@ -503,9 +484,8 @@
   ],
   "importantNotes": [
     "The academic calendar is applicable to All Semesters All Programs of UG, PG & PhD.",
+    "Dates follow the amended academic calendar for AY 2026-27.",
     "Dates are subject to change as per the university's discretion and government notifications.",
-    "Convocation-2026 is tentative.",
-    "Summer Term is optional.",
     "Holidays listed are derived from the official events; additional state/national holidays may be declared."
   ]
 }
