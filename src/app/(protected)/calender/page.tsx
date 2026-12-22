@@ -1,5 +1,6 @@
 "use client";
 import { Badge } from "@/components/ui/badge";
+import { Check, CircleDot, Clock } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import calendarData from "@/static/academic_calendar.json";
@@ -20,152 +21,122 @@ interface Holiday {
   day: string;
 }
 
-interface CalendarData {
-  oddSemesterData: CalendarEvent[];
-  evenSemesterData: CalendarEvent[];
-  summerTermData: CalendarEvent[];
-  oddSemesterHolidays: Holiday[];
-  evenSemesterHolidays: Holiday[];
-  importantNotes: string[];
-}
+type Status = "completed" | "ongoing" | "upcoming";
+
+const parseDate = (dateString: string): Date => {
+  const [day, month, year] = dateString.split(".").map(Number);
+  return new Date(year, month - 1, day);
+};
+
+const formatDate = (date: string): string =>
+  date
+    .split(" - ")
+    .map((part) => parseDate(part).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" }))
+    .join(" - ");
+
+// The last day still counts as ongoing; an event completes the day after it ends.
+const getStatus = (date: string): Status => {
+  const [start, end = start] = date.split(" - ").map(parseDate);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  if (end < today) return "completed";
+  return start <= today ? "ongoing" : "upcoming";
+};
+
+const byStartDate = (a: { date: string }, b: { date: string }) =>
+  parseDate(a.date.split(" - ")[0]).getTime() - parseDate(b.date.split(" - ")[0]).getTime();
+
+const oddEvents: CalendarEvent[] = [...calendarData.oddSemesterData].sort(byStartDate);
+const evenEvents: CalendarEvent[] = [...calendarData.evenSemesterData].sort(byStartDate);
+const summerEvents: CalendarEvent[] = [...calendarData.summerTermData];
+const oddHolidays: Holiday[] = [...calendarData.oddSemesterHolidays].sort(byStartDate);
+const evenHolidays: Holiday[] = [...calendarData.evenSemesterHolidays].sort(byStartDate);
+
+const LISTS: Record<string, { key: string; items: { date: string }[] }[]> = {
+  odd: [
+    { key: "odd", items: oddEvents },
+    { key: "odd-holiday", items: oddHolidays },
+  ],
+  even: [
+    { key: "even", items: evenEvents },
+    { key: "even-holiday", items: evenHolidays },
+  ],
+  summer: [{ key: "summer", items: summerEvents }],
+};
+
+const STATUS_STYLES: Record<Status, { label: string; card: string; title: string; badge: string; text: string }> = {
+  completed: {
+    label: "Completed",
+    card: "border-dashed border-white/10 bg-transparent",
+    title: "text-muted-foreground",
+    badge: "border-white/10 bg-transparent text-muted-foreground",
+    text: "text-muted-foreground",
+  },
+  ongoing: {
+    label: "Ongoing",
+    card: "border-emerald-400/60 bg-emerald-400/10",
+    title: "text-foreground",
+    badge: "border-emerald-400/50 bg-emerald-400/15 text-emerald-300",
+    text: "text-emerald-300",
+  },
+  upcoming: {
+    label: "Upcoming",
+    card: "border-blue-400/40 bg-blue-400/[0.08]",
+    title: "text-foreground",
+    badge: "border-blue-400/40 bg-blue-400/10 text-blue-200",
+    text: "text-blue-300",
+  },
+};
 
 const AcademicCalendar = () => {
   const [activeTab, setActiveTab] = useState("odd");
   const scrollRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const currentDate = new Date();
 
-  const parseDate = (dateString: string): Date => {
-    const [day, month, year] = dateString.split(".");
-    return new Date(`${year}-${month}-${day}`);
-  };
-  const formatDate = (dateString: string): string => {
-    return parseDate(dateString).toLocaleDateString("en-US", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
-  };
-
-  const isDatePassed = (dateString: string): boolean => parseDate(dateString) < currentDate;
-  const isDateRangePassed = (dateRange: string): boolean => {
-    const parts = dateRange.split(" - ");
-    const endDate = parts[1] ? parseDate(parts[1]) : parseDate(parts[0]);
-    return endDate < currentDate;
-  };
-  const isPassed = (date: string): boolean => date.includes(" - ") ? isDateRangePassed(date) : isDatePassed(date);
-
+  // Bring the first date that isn't over into view in each list.
   useEffect(() => {
-    if (!calendarData) return;
-
-    const tabMap: Record<string, CalendarEvent[]> = {
-      odd: calendarData.oddSemesterData,
-      even: calendarData.evenSemesterData,
-      summer: calendarData.summerTermData,
-    };
-
-    const currentTabData = tabMap[activeTab] ?? [];
-    const currentEventIndex = currentTabData.findIndex(
-      (item) => !isPassed(item.date)
-    );
-
-    if (
-      currentEventIndex !== -1 &&
-      scrollRefs.current[`${activeTab}-${currentEventIndex}`]
-    ) {
-      setTimeout(() => {
-        const event = scrollRefs.current[`${activeTab}-${currentEventIndex}`];
+    const timer = setTimeout(() => {
+      for (const { key, items } of LISTS[activeTab] ?? []) {
+        const index = items.findIndex((item) => getStatus(item.date) !== "completed");
+        const event = scrollRefs.current[`${key}-${index}`];
         const viewport = event?.closest("[data-radix-scroll-area-viewport]");
-        if (event && viewport) {
-          const top = viewport.scrollTop + event.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
-          viewport.scrollTo({ top: top - (viewport.clientHeight - event.clientHeight) / 2 });
-        }
-      }, 300);
-    }
-  }, [activeTab, calendarData]);
+        if (!event || !viewport) continue;
+        const top = viewport.scrollTop + event.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
+        viewport.scrollTo({ top: top - (viewport.clientHeight - event.clientHeight) / 2 });
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [activeTab]);
 
-  const renderEventCard = (
-    item: CalendarEvent,
-    index: number,
-    type: string
-  ) => {
-    const passed = isPassed(item.date);
+  const renderCard = (title: string, { id, date, day }: { id: number; date: string; day: string }, refKey: string) => {
+    const status = getStatus(date);
+    const styles = STATUS_STYLES[status];
+    const Icon = status === "completed" ? Check : status === "ongoing" ? CircleDot : Clock;
     return (
       <div
-        key={item.id}
+        key={id}
         ref={(el) => {
-          scrollRefs.current[`${type}-${index}`] = el;
+          scrollRefs.current[refKey] = el;
         }}
-        className={`p-4 border rounded-2xl ${
-          passed ? "bg-background/30 border-white/5 text-slate-300" : ""
-        }`}
+        className={`rounded-2xl border p-4 ${styles.card}`}
       >
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2">
-          <div className="flex-1">
-            <h4 className="font-medium text-sm sm:text-base">{item.details}</h4>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-              {item.day}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0 flex-1">
+            <h4 className={`text-sm font-medium sm:text-base ${styles.title}`}>{title}</h4>
+            <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground sm:text-sm">
+              <span className={`inline-flex items-center gap-1 font-medium ${styles.text}`}>
+                <Icon className="h-3.5 w-3.5" aria-hidden />
+                {styles.label}
+              </span>
+              {day}
             </p>
           </div>
-          <Badge
-            variant={passed ? "default" : "outline"}
-            className={`whitespace-nowrap text-xs sm:text-sm ${
-              passed
-                ? "bg-emerald-400/10 text-emerald-300 hover:bg-emerald-400/15"
-                : ""
-            }`}
-          >
-            {item.date.includes(" - ")
-              ? item.date
-                  .split(" - ")
-                  .map((d) => formatDate(d))
-                  .join(" - ")
-              : formatDate(item.date)}
+          <Badge variant="outline" className={`self-start whitespace-nowrap text-xs sm:text-sm ${styles.badge}`}>
+            {formatDate(date)}
           </Badge>
         </div>
       </div>
     );
   };
-
-  const renderHolidayCard = (holiday: Holiday) => {
-    const passed = isDatePassed(holiday.date);
-    return (
-      <div
-        key={holiday.id}
-        className={`p-4 border rounded-2xl ${
-          passed ? "bg-background/30 border-white/5 text-slate-300" : ""
-        }`}
-      >
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2">
-          <div className="flex-1">
-            <h4 className="font-medium text-sm sm:text-base">
-              {holiday.occasion}
-            </h4>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-              {holiday.day}
-            </p>
-          </div>
-          <Badge
-            variant={passed ? "default" : "outline"}
-            className={`whitespace-nowrap text-xs sm:text-sm ${
-              passed
-                ? "bg-emerald-400/10 text-emerald-300 hover:bg-emerald-400/15"
-                : ""
-            }`}
-          >
-            {formatDate(holiday.date)}
-          </Badge>
-        </div>
-      </div>
-    );
-  };
-
-  if (!calendarData) {
-    return (
-      <div className="w-full flex items-center justify-center py-20 text-muted-foreground text-sm">
-        Loading calendar data…
-      </div>
-    );
-  }
 
   return (
     <div className="w-full">
@@ -210,9 +181,7 @@ const AcademicCalendar = () => {
               <CardContent className="p-3 sm:p-4 md:p-6">
                 <ScrollArea className="h-[300px] sm:h-[400px] md:h-[500px] pr-3">
                   <div className="space-y-2 sm:space-y-3">
-                    {calendarData.oddSemesterData.map((item, index) =>
-                      renderEventCard(item, index, "odd")
-                    )}
+                    {oddEvents.map((item, index) => renderCard(item.details, item, `odd-${index}`))}
                   </div>
                 </ScrollArea>
               </CardContent>
@@ -230,9 +199,7 @@ const AcademicCalendar = () => {
               <CardContent className="p-3 sm:p-4 md:p-6">
                 <ScrollArea className="h-[300px] sm:h-[400px] md:h-[500px] pr-3">
                   <div className="space-y-2 sm:space-y-3">
-                    {calendarData.oddSemesterHolidays.map((holiday) =>
-                      renderHolidayCard(holiday)
-                    )}
+                    {oddHolidays.map((item, index) => renderCard(item.occasion, item, `odd-holiday-${index}`))}
                   </div>
                 </ScrollArea>
               </CardContent>
@@ -254,9 +221,7 @@ const AcademicCalendar = () => {
               <CardContent className="p-3 sm:p-4 md:p-6">
                 <ScrollArea className="h-[300px] sm:h-[400px] md:h-[500px] pr-3">
                   <div className="space-y-2 sm:space-y-3">
-                    {calendarData.evenSemesterData.map((item, index) =>
-                      renderEventCard(item, index, "even")
-                    )}
+                    {evenEvents.map((item, index) => renderCard(item.details, item, `even-${index}`))}
                   </div>
                 </ScrollArea>
               </CardContent>
@@ -274,9 +239,7 @@ const AcademicCalendar = () => {
               <CardContent className="p-3 sm:p-4 md:p-6">
                 <ScrollArea className="h-[300px] sm:h-[400px] md:h-[500px] pr-3">
                   <div className="space-y-2 sm:space-y-3">
-                    {calendarData.evenSemesterHolidays.map((holiday) =>
-                      renderHolidayCard(holiday)
-                    )}
+                    {evenHolidays.map((item, index) => renderCard(item.occasion, item, `even-holiday-${index}`))}
                   </div>
                 </ScrollArea>
               </CardContent>
@@ -297,14 +260,12 @@ const AcademicCalendar = () => {
             <CardContent className="p-3 sm:p-4 md:p-6">
               <ScrollArea className="h-[250px] sm:h-[300px] md:h-[350px] pr-3">
                 <div className="space-y-2 sm:space-y-3">
-                  {calendarData.summerTermData.length === 0 && (
+                  {summerEvents.length === 0 && (
                     <p className="text-sm text-muted-foreground">
                       The amended academic calendar doesn&apos;t list summer term dates.
                     </p>
                   )}
-                  {calendarData.summerTermData.map((item, index) =>
-                    renderEventCard(item, index, "summer")
-                  )}
+                  {summerEvents.map((item, index) => renderCard(item.details, item, `summer-${index}`))}
                 </div>
               </ScrollArea>
             </CardContent>
