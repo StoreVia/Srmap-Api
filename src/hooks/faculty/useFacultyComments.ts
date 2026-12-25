@@ -150,16 +150,13 @@ export function useFacultyComments(slug: string, parentId?: string) {
     }
   }
 
-  // Keeps a comment's reply count and the overall total in step with its reply thread.
   const setReplyCount = useCallback((commentId: string, replyCount: number) => {
     setPage((current) => {
       const item = current?.items.find((row) => row.id === commentId);
-      const change = item ? replyCount - (item.replyCount ?? 0) : 0;
-      if (!current || !change) return current;
+      if (!current || !item || item.replyCount === replyCount) return current;
       return {
         ...current,
         items: current.items.map((row) => (row.id === commentId ? { ...row, replyCount } : row)),
-        commentCount: (current.commentCount ?? 0) + change,
       };
     });
   }, []);

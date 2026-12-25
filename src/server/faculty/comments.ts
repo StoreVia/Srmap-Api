@@ -65,36 +65,32 @@ async function getCollections() {
 }
 
 interface FacultyCount extends Document {
-  /** Comments plus replies. */
-  discussionCount?: number;
+  /** Use a separate field because legacy discussionCount includes replies. */
+  topLevelCommentCount?: number;
 }
 
 const isStoredCount = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
 
 // Fills in totals for faculty that have none yet. The `$exists: false` guard keeps a newer
-// total written by syncDiscussionCount from being overwritten.
-async function backfillDiscussionCounts(db: Db, facultyIds: string[]) {
+// total written by syncCommentCount from being overwritten.
+async function backfillCommentCounts(db: Db, facultyIds: string[]) {
   const byId = new Map(facultyIds.map((id) => [id, 0]));
   if (!facultyIds.length) return byId;
-  const groups = await Promise.all(
-    ["faculty_comments", "faculty_comment_replies"].map((name) =>
-      db
-        .collection(name)
-        .aggregate<{ _id: string; count: number }>([
-          { $match: { facultyId: { $in: facultyIds } } },
-          { $group: { _id: "$facultyId", count: { $sum: 1 } } },
-        ])
-        .toArray(),
-    ),
-  );
-  for (const entry of groups.flat()) byId.set(entry._id, (byId.get(entry._id) ?? 0) + entry.count);
+  const groups = await db
+    .collection("faculty_comments")
+    .aggregate<{ _id: string; count: number }>([
+      { $match: { facultyId: { $in: facultyIds } } },
+      { $group: { _id: "$facultyId", count: { $sum: 1 } } },
+    ])
+    .toArray();
+  for (const entry of groups) byId.set(entry._id, entry.count);
   const stored = facultyIds.filter(isCommentId);
   if (stored.length) {
     await db.collection<FacultyCount>("faculty").bulkWrite(
       stored.map((id) => ({
         updateOne: {
-          filter: { _id: new ObjectId(id), discussionCount: { $exists: false } },
-          update: { $set: { discussionCount: byId.get(id) ?? 0 } },
+          filter: { _id: new ObjectId(id), topLevelCommentCount: { $exists: false } },
+          update: { $set: { topLevelCommentCount: byId.get(id) ?? 0 } },
         },
       })),
       { ordered: false },
@@ -104,38 +100,34 @@ async function backfillDiscussionCounts(db: Db, facultyIds: string[]) {
 }
 
 /** Fills in totals for faculty nobody has viewed yet, so sorting by comments covers everyone. */
-export async function backfillMissingDiscussionCounts() {
+export async function backfillMissingCommentCounts() {
   const { db } = await getCollections();
   const records = await db
     .collection<FacultyCount>("faculty")
-    .find({ discussionCount: { $exists: false } }, { projection: { _id: 1 } })
+    .find({ topLevelCommentCount: { $exists: false } }, { projection: { _id: 1 } })
     .toArray();
-  await backfillDiscussionCounts(
+  await backfillCommentCounts(
     db,
     records.map((record) => record._id.toString()),
   );
 }
 
 // Recounts rather than incrementing, so a stored total that drifted corrects itself.
-async function syncDiscussionCount(facultyId: string) {
-  const { db, comments, replies } = await getCollections();
-  const [commentTotal, replyTotal] = await Promise.all([
-    comments.countDocuments({ facultyId }),
-    replies.countDocuments({ facultyId }),
-  ]);
-  const discussionCount = commentTotal + replyTotal;
+async function syncCommentCount(facultyId: string) {
+  const { db, comments } = await getCollections();
+  const topLevelCommentCount = await comments.countDocuments({ facultyId });
   if (isCommentId(facultyId)) {
     await db
       .collection<FacultyCount>("faculty")
       .updateOne(
-        { _id: new ObjectId(facultyId), discussionCount: { $ne: discussionCount } },
-        { $set: { discussionCount } },
+        { _id: new ObjectId(facultyId), topLevelCommentCount: { $ne: topLevelCommentCount } },
+        { $set: { topLevelCommentCount } },
       );
   }
-  return discussionCount;
+  return topLevelCommentCount;
 }
 
-/** Adds commentCount (comments plus replies) to each faculty item. */
+/** Adds commentCount to each faculty item. */
 export async function withCommentCounts<T extends { _id: string }>(items: T[]) {
   if (!items.length) return [];
   const { db } = await getCollections();
@@ -144,14 +136,14 @@ export async function withCommentCounts<T extends { _id: string }>(items: T[]) {
   const records = objectIds.length
     ? await db
         .collection<FacultyCount>("faculty")
-        .find({ _id: { $in: objectIds } }, { projection: { discussionCount: 1 } })
+        .find({ _id: { $in: objectIds } }, { projection: { topLevelCommentCount: 1 } })
         .toArray()
     : [];
   const byId = new Map<string, number>();
   for (const record of records) {
-    if (isStoredCount(record.discussionCount)) byId.set(record._id.toString(), record.discussionCount);
+    if (isStoredCount(record.topLevelCommentCount)) byId.set(record._id.toString(), record.topLevelCommentCount);
   }
-  const missing = await backfillDiscussionCounts(
+  const missing = await backfillCommentCounts(
     db,
     ids.filter((id) => !byId.has(id)),
   );
@@ -267,7 +259,7 @@ export async function listComments(
   const [stats, ownComment, commentCount, replyCounts] = await Promise.all([
     getVoteStats(collections.db, facultyId, "comment", ids, voterToken),
     authorHash ? collections.comments.findOne({ facultyId, authorHash }, { projection: { _id: 1 } }) : null,
-    syncDiscussionCount(facultyId),
+    syncCommentCount(facultyId),
     ids.length
       ? collections.replies
           .aggregate<{ _id: string; count: number }>([
@@ -313,7 +305,7 @@ export async function createComment(facultyId: string, content: string, authorTo
     pseudonym: record.pseudonym,
     content,
     createdAt: record.createdAt.toISOString(),
-    commentCount: await syncDiscussionCount(facultyId),
+    commentCount: await syncCommentCount(facultyId),
   };
 }
 
@@ -377,7 +369,6 @@ export async function createReply(facultyId: string, commentId: string, content:
     createdAt: new Date(),
   };
   const result = await replies.insertOne(record);
-  await syncDiscussionCount(facultyId);
   return {
     ownComment: false as const,
     reply: {

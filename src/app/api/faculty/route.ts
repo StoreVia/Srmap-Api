@@ -1,13 +1,13 @@
 import { formatFacultyName } from "@/shared/utils/faculty";
 import { NextRequest, NextResponse } from "next/server";
-import { backfillMissingDiscussionCounts, withCommentCounts } from "@/server/faculty/comments";
+import { backfillMissingCommentCounts, withCommentCounts } from "@/server/faculty/comments";
 import { requireAuthResponse, errorResponse } from "@/server/utils/functions";
 import { useSecondaryMongo } from "@/lib/database/useMongo";
 import { matchFacultyProfiles } from "@/server/faculty/timetableService";
 
 // Missing values sort last in descending order; _id keeps pages stable when values tie.
 const SORTS: Record<string, Record<string, 1 | -1>> = {
-  comments: { discussionCount: -1, "ratingSummary.totalRatings": -1, _id: 1 },
+  comments: { topLevelCommentCount: -1, "ratingSummary.totalRatings": -1, _id: 1 },
   ratings: { "ratingSummary.totalRatings": -1, _id: 1 },
   rating_high: { "ratingSummary.overallAvg": -1, "ratingSummary.totalRatings": -1, _id: 1 },
   rating_low: { hasRating: -1, "ratingSummary.overallAvg": 1, _id: 1 },
@@ -59,7 +59,7 @@ export async function GET(req: NextRequest) {
 
     const order = type === "faculty" && !slug && Object.hasOwn(SORTS, sort) ? SORTS[sort] : undefined;
     if (order) {
-      if (sort === "comments") await backfillMissingDiscussionCounts();
+      if (sort === "comments") await backfillMissingCommentCounts();
       if (sort === "rating_low") {
         // Unrated faculty go last instead of counting as the lowest rating.
         pipeline.push({ $addFields: { hasRating: { $gt: ["$ratingSummary.totalRatings", 0] } } });
