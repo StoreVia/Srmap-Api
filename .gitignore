@@ -11,3 +11,4 @@ next-env.d.ts
 empty_classrooms.json
 arcade.db*
 src 2
+.env.s3
