@@ -13,6 +13,7 @@ const policies = {
 interface PolicyPageProps {
   path: keyof typeof policies;
   summary: string;
+  updated?: string;
   sections: {
     title: string;
     highlight?: string;
@@ -20,7 +21,7 @@ interface PolicyPageProps {
   }[];
 }
 
-export default function PolicyPage({ path, summary, sections }: PolicyPageProps) {
+export default function PolicyPage({ path, summary, updated = "2026-12-14", sections }: PolicyPageProps) {
   return (
     <article className="mx-auto w-full max-w-3xl select-text space-y-8 px-4 py-8 sm:px-6 sm:py-12">
       <header className="space-y-4">
@@ -42,7 +43,7 @@ export default function PolicyPage({ path, summary, sections }: PolicyPageProps)
         </nav>
         <h1 className="text-3xl font-bold tracking-tight">{policies[path]}</h1>
         <p className="text-sm text-muted-foreground">
-          SRMAPI Team, India · Updated <time dateTime="2026-12-14">14 December 2026</time>
+          SRMAPI Team, India · Updated <time dateTime={updated}>{new Date(updated).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</time>
         </p>
         <p className="leading-7">{summary}</p>
       </header>

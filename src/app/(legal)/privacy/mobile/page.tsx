@@ -5,37 +5,43 @@ export const metadata = pageMetadata("/privacy/mobile");
 
 const sections = [
   {
-    title: "How the app accesses university records",
+    title: "Who we are",
     paragraphs: [
-      "The app sends your registration number and password directly to the SRM AP student portal and processes the login CAPTCHA on your device. It uses the resulting university session to retrieve your academic information. When you use password recovery, the app submits the registration number, verification code and new password to the university.",
-      "Depending on the screen you open, the app retrieves profile information, attendance, subjects, timetables, internal marks, semester results and grades. When you submit an attendance code, the app sends it with the session to the university. Check the official portal for the final record.",
+      "Srmapi is an unofficial app made by students. It is not owned, run or endorsed by SRM University AP.",
     ],
   },
   {
-    title: "Saved accounts and device storage",
+    title: "Where your data goes",
     paragraphs: [
-      "The app uses your device’s secure storage for saved usernames and passwords, session details, a cached registration number and navigation preferences. Saved accounts let you switch accounts or sign in again. Anyone with access to your unlocked device may be able to use a saved account.",
-      "Signing out clears the active login details. Saved accounts and some preferences can remain. Remove saved entries from the account list and clear the app’s local data before giving someone else your device. These steps leave your university records unchanged.",
+      "The app talks directly to the student portal at student.srmap.edu.in. There is no Srmapi server in between, so we never receive your password, marks, attendance or profile.",
+      "Your registration number and password are sent only to the student portal, over an encrypted connection, when you sign in and when the portal ends your session and the app signs you in again. The login CAPTCHA is read on your phone. Attendance codes, feedback and password recovery details that you submit also go only to the student portal.",
     ],
   },
   {
-    title: "Usage analytics",
+    title: "What is kept on your phone",
     paragraphs: [
-      "In app versions with Google Analytics for Firebase enabled, the app sends screen views and feature events to Google. Events can include sign-ins, sign-outs, tabs opened, password reset outcomes and attendance submission outcomes. Google can receive app and device information and an app installation identifier.",
-      "In those versions, the app can send your registration number as an analytics user ID, a user property and part of tab selection events. This can link activity to you. Signing out or removing a saved account does not erase events already sent to Google.",
+      "Your registration number, password, portal session and saved accounts are kept in the secure storage of your phone. Anyone with access to your unlocked phone may be able to use a saved account.",
+      "The pages you open, such as attendance, timetable, marks, results, profile and photo, are saved in the private storage of the app so they open quickly and work without internet. An attendance copy is also saved for each day the app loads it. None of this is included in Android backups.",
     ],
   },
   {
-    title: "Website features and deletion",
+    title: "Usage statistics",
     paragraphs: [
-      "The website handles sign-in, storage and internal marks comparisons separately. If you also use the website, its privacy policy explains automatic marks collection and public discussions. Opening this policy in a browser also loads the website’s analytics.",
-      "Use Settings → Delete Account on the website to remove your website account and its individual comparison records. This does not remove saved accounts on your phone. Report app issues to the team below. Direct requests to correct official records to SRM AP.",
+      "The app uses Google Analytics for Firebase to count which pages are opened, whether actions such as submitting an attendance code or feedback worked, and basic device details such as model, system version and country. Google gives each installation a random identifier.",
+      "We do not send your registration number, name, password, marks, attendance, codes or comments to Google. Usage statistics are part of the app and have no switch. They stop when you uninstall the app.",
     ],
   },
   {
-    title: "Students under 18",
+    title: "Deleting your data",
     paragraphs: [
-      "Students under 18 can use the app. Contact the university for academic concerns and the team below for app issues.",
+      "In the app’s Settings you can clear the saved pages and history, or remove an account together with its password. Uninstalling the app on Android removes everything saved on the phone. On an iPhone, remove your accounts in Settings before uninstalling, because the system can keep secure storage after an app is removed.",
+      "The app does not create an account with us. These steps leave your university records unchanged. For questions or requests about the app, email srmapi.dev@gmail.com.",
+    ],
+  },
+  {
+    title: "Children",
+    paragraphs: [
+      "The app is meant for students of SRM University AP and not for children under 13.",
     ],
   },
 ];
@@ -45,6 +51,7 @@ export default function MobilePrivacyPage() {
     <PolicyPage
       path="/privacy/mobile"
       summary="This policy covers the native SRMAPI app operated by the SRMAPI Team in India. If you use the website in a mobile browser, the website privacy policy applies."
+      updated="2026-12-29"
       sections={sections}
     />
   );
