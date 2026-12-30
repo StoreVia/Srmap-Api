@@ -30,7 +30,7 @@ const sections = [
   {
     title: "Files, calendar and updates",
     paragraphs: [
-      "Files asks the Srmapi server for the list of question papers and notes. It sends the year, course and subject or the search words you choose, without your name, registration number or session. A file opens from the site that hosts it, such as Google Drive.",
+      "Files asks the Srmapi server for the list of question papers and notes. It sends the year, course and subject or the search words you choose, without your name, registration number or session. When you open or download a file, the app gets it from the site that hosts it, such as Google Drive, and keeps a temporary copy in its private storage. A file you download is saved in the Downloads folder of your phone.",
       "The app downloads the academic calendar and checks for a new version on GitHub. As with any website, these servers can see your IP address.",
     ],
   },

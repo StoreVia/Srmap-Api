@@ -74,21 +74,23 @@ const CGPACalculator = () => {
     }));
 
     const [isManualMode, setIsManualMode] = useState(false);
-    const [localSubjects, setLocalSubjects] = useState<Subject[]>([]);
+    const [listedSubjects, setListedSubjects] = useState<Subject[]>([]);
+    const [addedSubjects, setAddedSubjects] = useState<Subject[]>([]);
+    const localSubjects = isManualMode ? listedSubjects : [...addedSubjects, ...listedSubjects];
     const [calculatedSGPA, setCalculatedSGPA] = useState("0.00");
     const [calculatedCGPA, setCalculatedCGPA] = useState(currentCGPA);
 
     useEffect(() => {
         if (!isManualMode && subjects.length > 0) {
-            setLocalSubjects(contextSubjects.map((s) => ({ ...s, grade: "" })));
+            setListedSubjects(contextSubjects.map((s) => ({ ...s, grade: "" })));
         }
     }, [subjects, isManualMode]);
 
     useEffect(() => {
         if (isManualMode) {
-            setLocalSubjects([]);
-        } else if (subjects.length > 0) {
-            setLocalSubjects(contextSubjects.map((s) => ({ ...s, grade: "" })));
+            setListedSubjects([]);
+        } else {
+            setListedSubjects(contextSubjects.map((s) => ({ ...s, grade: "" })));
         }
         setCalculatedSGPA("0.00");
         setCalculatedCGPA(currentCGPA);
@@ -109,23 +111,24 @@ const CGPACalculator = () => {
         }) ?? false);
 
     const addNewSubject = () => {
-        const newId = `manual-${Date.now()}`;
-        setLocalSubjects([
-            ...localSubjects,
-            { id: newId, name: "", credits: 3, grade: "" }
-        ]);
+        const subject = { id: `own-${Date.now()}`, name: "", credits: 3, grade: "" };
+        if (isManualMode) setListedSubjects((current) => [...current, subject]);
+        else setAddedSubjects((current) => [subject, ...current]);
+    };
+
+    const isOwnSubject = (id: string) => id.startsWith("own-");
+
+    const changeSubjects = (change: (list: Subject[]) => Subject[]) => {
+        setListedSubjects(change);
+        if (!isManualMode) setAddedSubjects(change);
     };
 
     const removeSubject = (id: string) => {
-        setLocalSubjects(localSubjects.filter((subject) => subject.id !== id));
+        changeSubjects((list) => list.filter((subject) => subject.id !== id));
     };
 
     const updateSubject = (id: string, field: string, value: string | number) => {
-        setLocalSubjects(
-            localSubjects.map((subject) =>
-                subject.id === id ? { ...subject, [field]: value } : subject
-            )
-        );
+        changeSubjects((list) => list.map((subject) => subject.id === id ? { ...subject, [field]: value } : subject));
     };
 
     const calculateSubjectTotals = () => localSubjects.reduce(
@@ -185,9 +188,10 @@ const CGPACalculator = () => {
 
     const resetSubjects = () => {
         if (isManualMode) {
-            setLocalSubjects([]);
+            setListedSubjects([]);
         } else {
-            setLocalSubjects(contextSubjects.map((s) => ({ ...s, grade: "" })));
+            setListedSubjects(contextSubjects);
+            setAddedSubjects((current) => current.map((s) => ({ ...s, grade: "" })));
         }
         setCalculatedSGPA("0.00");
         setCalculatedCGPA(currentCGPA);
@@ -241,7 +245,7 @@ const CGPACalculator = () => {
                                     <CardDescription>
                                         {isManualMode
                                             ? "Add your subjects and grades."
-                                            : "Choose your expected grades below."}
+                                            : "Choose your expected grades below, or add a subject that is missing."}
                                     </CardDescription>
                                 </div>
                                 <Button
@@ -281,11 +285,9 @@ const CGPACalculator = () => {
                                 <CardTitle>Subjects</CardTitle>
                                 <CardDescription>Select a grade for each subject.</CardDescription>
                             </div>
-                            {isManualMode && (
-                                <Button onClick={addNewSubject} size="sm" className="text-white bg-university-700 hover:bg-university-800">
-                                    <Plus className="h-4 w-4 mr-1" /> Add Subject
-                                </Button>
-                            )}
+                            <Button onClick={addNewSubject} size="sm" className="shrink-0 text-white bg-university-700 hover:bg-university-800">
+                                <Plus className="h-4 w-4 mr-1" /> Add Subject
+                            </Button>
                         </div>
                     </CardHeader>
                     <CardContent>
@@ -304,7 +306,7 @@ const CGPACalculator = () => {
                                         className="grid grid-cols-12 gap-4 items-center"
                                     >
                                         <div className="col-span-6">
-                                            {isManualMode ? (
+                                            {isOwnSubject(subject.id) ? (
                                                 <Input
                                                     value={subject.name}
                                                     onChange={(e) =>
@@ -318,7 +320,7 @@ const CGPACalculator = () => {
                                         </div>
 
                                         <div className="col-span-2">
-                                            {isManualMode ? (
+                                            {isOwnSubject(subject.id) ? (
                                                 <Input
                                                     type="number"
                                                     value={subject.credits}
@@ -373,7 +375,7 @@ const CGPACalculator = () => {
                                     {isManualMode ? (
                                         <p>Choose “Add Subject” to get started.</p>
                                     ) : (
-                                        <p>No subjects found. Switch to manual mode to add them.</p>
+                                        <p>No subjects found. Choose “Add Subject” to add your own.</p>
                                     )}
                                 </div>
                             )}
