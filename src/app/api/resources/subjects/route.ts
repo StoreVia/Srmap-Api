@@ -1,12 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { useMongo } from "@/lib/database/useMongo";
 import { PARAMETERS } from "@/shared/utils/messages";
-import { requireAuthResponse, errorResponse } from "@/server/utils/functions";
+import { errorResponse } from "@/server/utils/functions";
 
 export async function GET(req: NextRequest) {
-  const auth = await requireAuthResponse(req);
-  if (auth instanceof NextResponse) return auth;
-
   try {
     const { searchParams } = new URL(req.url);
     const course = searchParams.get("course");

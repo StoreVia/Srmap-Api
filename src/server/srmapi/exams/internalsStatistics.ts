@@ -141,16 +141,21 @@ async function saveMarks(username: string, cohort: Cohort, subjectCodes: string[
   await cache.deleteMany({ _id: { $in: keys } });
 }
 
-export async function syncDashboardInternals(username: string, sessionId: string, data: WebsiteData) {
+export async function recordInternals(username: string, data: WebsiteData, marks: InternalData | null) {
   const cohort = getCohort(data.profile);
-  if (!cohort.semester) return;
-  const marks = await fetchInternalMarks(sessionId);
+  if (!cohort.semester) return false;
   await saveMarks(
     username,
     cohort,
     data.subjects.map((subject) => subject.code),
     marks,
   );
+  return true;
+}
+
+export async function syncDashboardInternals(username: string, sessionId: string, data: WebsiteData) {
+  if (!getCohort(data.profile).semester) return;
+  await recordInternals(username, data, await fetchInternalMarks(sessionId));
 }
 
 export async function syncInternals(

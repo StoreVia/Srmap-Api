@@ -170,13 +170,26 @@ All API responses are JSON. With the exception of `POST /api/auth/login`, `POST 
 | `POST /api/srmapi/feedback/subjects` | `sessionId` | Scrapes feedback subjects/faculty metadata. |
 | `POST /api/srmapi/feedback/submit` | `sessionId`, `comment`, `optionNo`, optional `selectedSubjectIds` | Checks feature toggle, submits ratings/comments for selected SRM subjects. |
 
+### Mobile app comparison (Database: `college_db`)
+
+| Method and route | Input | Behavior |
+| --- | --- | --- |
+| `POST /api/app/internals/session` | `sessionId` | Reads the profile, subjects and internal marks with the app's own SRM session, records the use on the `users` record, updates the comparison records and returns a temporary `accessToken`. The registration number comes from SRM, never from the request. |
+| `POST /api/app/internals/statistics` | `accessToken` as Bearer, comparison scope, optional `refresh` | Returns the same statistics as the website comparison. |
+| `DELETE /api/app/internals/session` | `accessToken` as Bearer | Deletes the token. Tokens also expire after 15 minutes. |
+
+Failures carry a `code`: `session` (SRM session ended), `token` (access ended), `portal` (SRM unreachable), `profile` or `blocked`. App tokens are random, stored hashed in `appAccessTokens`, hold no password and are not accepted by any other route.
+
 ### Dynamic Resources Hub (Database: `resources`)
+
+These routes are public and read-only. Changes go through the admin routes, which still need an admin token.
 
 | Method and route | Input | Behavior |
 | --- | --- | --- |
 | `GET /api/resources/courses` | `?year=` | Queries `resources.courses` for active courses in a year. |
 | `GET /api/resources/subjects` | `?course=&year=` | Queries `resources.subjects` for subjects matching course code and year. |
-| `GET /api/resources/resource` | `?course=&year=&subjectId=` | Queries `resources.resources` for question papers and notes attached to `subjectId`. |
+| `GET /api/resources/resource` | `?course=&year=&subjectCode=` | Queries `resources.resources` for question papers and notes attached to `subjectCode`. |
+| `GET /api/resources/search` | `?q=` | Finds up to 50 subjects by code or name across all years. |
 
 ### Rooms, notifications, settings, and reporting
 

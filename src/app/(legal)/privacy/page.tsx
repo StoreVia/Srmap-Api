@@ -19,7 +19,7 @@ const sections = [
     paragraphs: [
       "The dashboard retrieves your name, registration number, photograph, institution, program, section, semester and other profile fields the portal supplies, which can include date of birth and gender. It also retrieves courses, instructors, rooms, timetables, attendance, marks, grades and credits. These records support the dashboard, attendance history, exam views and grade calculations.",
       "You can save up to ten accounts in this browser. It stores session details, a local copy of academic data and preferences. The website also caches pages and assets. Logout removes the active account and switches to another saved account if available. Logout All removes every saved account from this browser. Preferences and cached files can remain. Clear site data on each device to remove local copies.",
-      "The account record also includes your registration number, session time, selected settings, semester, program and section.",
+      "The account record also includes your registration number, session time, selected settings, semester, program and section. If you use Compare in the mobile app, it also records when and how often.",
       "When live data is unavailable, the website can show an older copy. Attendance codes and any course feedback you submit through the portal tools go to SRM AP. Those submissions are separate from public faculty comments.",
     ],
   },
@@ -29,7 +29,7 @@ const sections = [
     paragraphs: [
       "A successful live dashboard refresh can fetch your internal assessments in the background, even if you never open Internals Comparison. Opening or refreshing internal marks also updates the comparison records. There is no separate opt-in or switch to turn off this collection.",
       "SRMAPI stores individual scores, maximum marks, assessment names, course codes and names, semester, program, section and update times. The server reads the individual scores to calculate group statistics. It uses a code derived from your registration number and a secret key to match updates and delete your records.",
-      "Signed-in students can see course and assessment statistics across their semester and for sections in their program. These include participant counts, averages, highest and lowest scores. A score summary needs at least two contributors. Whole-course totals also require complete results from every tracked student in that course.",
+      "Signed-in students can see course and assessment statistics across their semester and for sections in their program. These include participant counts, averages, highest and lowest scores. A score summary appears as soon as one student has a score. Whole-course totals also require complete results from every tracked student in that course.",
       "The comparison page omits names and registration numbers. In a small group, someone who knows another score may still be able to infer yours.",
     ],
   },
@@ -84,6 +84,7 @@ export default function PrivacyPage() {
     <PolicyPage
       path="/privacy"
       summary="The SRMAPI Team operates this independent student portal in India. This policy covers the website and its APIs. The mobile app handles sign-in differently and has its own privacy policy."
+      updated="2026-12-30"
       sections={sections}
     />
   );

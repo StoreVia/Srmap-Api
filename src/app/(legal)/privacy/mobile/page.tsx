@@ -13,8 +13,24 @@ const sections = [
   {
     title: "Where your data goes",
     paragraphs: [
-      "The app talks directly to the student portal at student.srmap.edu.in. There is no Srmapi server in between, so we never receive your password, marks, attendance or profile.",
+      "Almost every page talks directly to the student portal at student.srmap.edu.in, with no Srmapi server in between. We never receive your password. Two pages, Files and Compare, use the Srmapi server at srmapi.mrpan.in and are described below.",
       "Your registration number and password are sent only to the student portal, over an encrypted connection, when you sign in and when the portal ends your session and the app signs you in again. The login CAPTCHA is read on your phone. Attendance codes, feedback and password recovery details that you submit also go only to the student portal.",
+    ],
+  },
+  {
+    title: "Comparing internal marks",
+    paragraphs: [
+      "Compare is optional. Each time you open it, the app tells you that it will contact the Srmapi server and sends nothing until you tap Continue.",
+      "The app then sends your current portal session, not your password. The server uses it once to read your profile, registered subjects and internal marks from the student portal, and does not store the session. It stores your registration number, semester, program and section, when and how often you used Compare, your course codes, and your internal marks with their assessment names. The marks are stored under a code derived from your registration number.",
+      "Signed-in students see averages, highest and lowest marks and the number of students for a course or section, never names or registration numbers. A group can have a single contributor, so someone in a small group may be able to work out your marks.",
+      "The temporary access token for Compare is deleted when you leave the page. If the phone cannot reach the server at that moment, the token expires within 15 minutes. Deleting it does not sign you out of the student portal or the Srmapi website.",
+    ],
+  },
+  {
+    title: "Files, calendar and updates",
+    paragraphs: [
+      "Files asks the Srmapi server for the list of question papers and notes. It sends the year, course and subject or the search words you choose, without your name, registration number or session. A file opens from the site that hosts it, such as Google Drive.",
+      "The app downloads the academic calendar and checks for a new version on GitHub. As with any website, these servers can see your IP address.",
     ],
   },
   {
@@ -35,7 +51,7 @@ const sections = [
     title: "Deleting your data",
     paragraphs: [
       "In the app’s Settings you can clear the saved pages and history, or remove an account together with its password. Uninstalling the app on Android removes everything saved on the phone. On an iPhone, remove your accounts in Settings before uninstalling, because the system can keep secure storage after an app is removed.",
-      "The app does not create an account with us. These steps leave your university records unchanged. For questions or requests about the app, email srmapi.dev@gmail.com.",
+      "These steps leave your university records unchanged. If you used Compare, the record on the Srmapi server stays until you delete it. Sign in at srmapi.mrpan.in, open Settings, then Delete Account, or email srmapi.dev@gmail.com.",
     ],
   },
   {
@@ -51,7 +67,7 @@ export default function MobilePrivacyPage() {
     <PolicyPage
       path="/privacy/mobile"
       summary="This policy covers the native SRMAPI app operated by the SRMAPI Team in India. If you use the website in a mobile browser, the website privacy policy applies."
-      updated="2026-12-29"
+      updated="2026-12-30"
       sections={sections}
     />
   );
