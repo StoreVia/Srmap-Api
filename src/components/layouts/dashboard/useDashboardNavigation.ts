@@ -3,7 +3,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { MenuItem } from "./types";
 import routePrefetch from "@/config/route-prefetch.json";
-import { List, Clock3, Calendar, Video, ListChecks, Building, FileSpreadsheet, Folder, Calculator, CalendarDays, Library, User, Settings, Users, Shield, Gamepad2, GraduationCap, BarChart3 } from "lucide-react";
+import { List, Clock3, Calendar, Video, ListChecks, Building, FileSpreadsheet, Folder, Calculator, CalendarDays, Library, User, Settings, Users, Shield, Gamepad2, GraduationCap, BarChart3, Smartphone } from "lucide-react";
 
 export function useDashboardNavigation() {
   const pathname = usePathname();
@@ -34,7 +34,8 @@ export function useDashboardNavigation() {
       { title: "CGPA Calculator", shortTitle: "CGPA", path: "/cgpa-calculator", icon: Calculator },
       { title: "Academic Calendar", shortTitle: "Calendar", path: "/calender", icon: CalendarDays },
       { title: "Subjects", shortTitle: "Subjects", path: "/subjects", icon: Library },
-      { title: "Profile", group: "More", shortTitle: "Profile", path: "/profile", icon: User },
+      { title: "Mobile Apps", group: "More", shortTitle: "Apps", path: "/apps", icon: Smartphone },
+      { title: "Profile", shortTitle: "Profile", path: "/profile", icon: User },
       { title: "Faculty & Staff", shortTitle: "Faculty", path: "/faculty", icon: GraduationCap },
       { title: "Settings", shortTitle: "Settings", path: "/settings", icon: Settings },
       {
@@ -110,7 +111,6 @@ export function useDashboardNavigation() {
       (item) => pathname.startsWith(item.path + "/")
     );
     if (subPathMatch) return subPathMatch.title;
-    if (pathname === "/apps") return "Mobile Apps";
     if (pathname === "/feedback") return "Feedback";
     return "SRMAPI";
   }, [menuItems, pathname, isActive]);

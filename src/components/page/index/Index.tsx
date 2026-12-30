@@ -3,10 +3,11 @@ import Image from "next/image";
 import {
   ArrowDown, ArrowRight, ArrowUpRight, BarChart3, BookOpen, Building2, Calculator, CalendarDays,
   CalendarRange, ChartNoAxesCombined, CheckCheck, FileClock, Files, Github, GraduationCap,
-  ListChecks, MessageSquare, Settings2, Smartphone, UserRound, Users,
+  ListChecks, MessageSquare, Settings2, UserRound, Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Aurora from "./Aurora";
+import MobileApps from "./MobileApps";
 import PortalPreview from "./PortalPreview";
 
 const features = [
@@ -43,7 +44,6 @@ const features = [
 ];
 
 const links = [
-  { label: "Mobile apps", href: "/apps", icon: Smartphone, text: "Get SRMAPI for Android or iOS." },
   { label: "Your accounts", href: "/settings", icon: Settings2, text: "Switch between up to ten saved accounts." },
   { label: "Open source", href: "/github", icon: Github, text: "Read the code or contribute on GitHub." },
 ];
@@ -59,7 +59,7 @@ export default function Index() {
         <nav aria-label="Main" className="flex items-center gap-5 text-[13px] font-medium text-slate-300 sm:gap-9">
           <a href="#features" className="hidden hover:text-white sm:block">Features</a>
           <Link href="/faculty" className="hidden hover:text-white sm:block">Faculty</Link>
-          <Link href="/apps" className="hidden hover:text-white min-[370px]:block">Apps</Link>
+          <a href="#apps" className="hidden hover:text-white min-[370px]:block">Apps</a>
           <Link href="/github" className="hover:text-white">GitHub</Link>
           <Link href="/login" className="rounded-full border border-white/20 bg-white/[0.07] px-4 py-2 text-white transition hover:bg-white/15">Login</Link>
         </nav>
@@ -92,6 +92,8 @@ export default function Index() {
           </div>
         </section>
 
+        <MobileApps />
+
         <section id="features" className="mx-auto max-w-6xl px-6 py-20 sm:px-10 sm:py-32">
           <h2 className="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">All your tools.</h2>
           <div className="mt-12 grid gap-10 md:grid-cols-3 lg:gap-16">
@@ -107,7 +109,7 @@ export default function Index() {
               </div>
             ))}
           </div>
-          <div className="mt-14 grid gap-4 md:grid-cols-3">
+          <div className="mt-14 grid gap-4 md:grid-cols-2">
             {links.map(({ label, text, href, icon: Icon }) => (
               <Link key={href} href={href} className="group rounded-3xl border border-white/10 bg-gradient-to-br from-[#121a2a] to-[#090d17] p-6 transition-colors hover:border-blue-300/50">
                 <div className="mb-6 flex justify-between">

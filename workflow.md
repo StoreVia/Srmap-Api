@@ -134,7 +134,7 @@ The app uses the Next.js App Router under `src/app`. Routes split into:
 | `/profile` | `(protected)/profile/page.tsx` | Displays scraped student profile data. |
 | `/settings` | `(protected)/settings/page.tsx` | Startup settings, local accounts, refresh, issue report, database-document viewer, and data deletion. |
 | `/admin` | `(protected)/admin/page.tsx` | Admin dashboard with live stats, application controls, notifications, blocked users, and the full Resource Hub Management suite. |
-| `/apps` | `(protected)/apps/page.tsx` | App/download presentation. |
+| `/apps` | `(protected)/apps/page.tsx` | Google Play link for Android and the latest IPA download for iOS. |
 | `/aboutus`, `/github`, `/faculty` | `(protected)` | Public project information, repository and faculty directory. |
 | `/privacy`, `/privacy/mobile`, `/terms` | `(legal)` | Website and app privacy policies and terms. |
 
@@ -142,7 +142,7 @@ The app uses the Next.js App Router under `src/app`. Routes split into:
 
 ## Backend API
 
-All API responses are JSON. With the exception of `POST /api/auth/login` and `POST /api/auth/forgot`, every endpoint below requires `Authorization: Bearer <accessToken>`. `requireAuthResponse` verifies the token and checks the MongoDB blocked-user collection.
+All API responses are JSON. With the exception of `POST /api/auth/login`, `POST /api/auth/forgot` and `GET /api/apps/ios`, every endpoint below requires `Authorization: Bearer <accessToken>`. `requireAuthResponse` verifies the token and checks the MongoDB blocked-user collection.
 
 ### Authentication and account data
 
@@ -182,6 +182,7 @@ All API responses are JSON. With the exception of `POST /api/auth/login` and `PO
 
 | Method and route | Input | Behavior |
 | --- | --- | --- |
+| `GET /api/apps/ios` | none | Public. Redirects to the IPA of the newest GitHub release that has one, checked at most every five minutes, or to the releases page when none is found. |
 | `GET /api/vacant` | `?block=&day=&slot=` | Ensures empty-room JSON is current, reads a requested slot, and enriches each room with a type from `ROOM_TYPES`. |
 | `GET /api/sync` | none | Returns notifications and synced user settings from database. |
 | `POST /api/sync` | `settings` | Updates synced user settings in database and returns updated settings and notifications. |
