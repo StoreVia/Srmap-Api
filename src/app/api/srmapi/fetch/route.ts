@@ -1,10 +1,9 @@
-import * as crypto from "crypto";
 import { DateTime } from "luxon";
 import { useMongo } from "@/lib/database/useMongo";
 import { getCohort, syncDashboardInternals } from "@/server/srmapi/exams/internalsStatistics";
 import { after, NextResponse, NextRequest } from "next/server";
 import { fetchFromWebsite } from "@/server/srmapi/fetchData";
-import { fetchTimetable } from "@/server/srmapi/utils/extractTimetable";
+import { collectTimetable } from "@/server/vacant/collectTimetable";
 import { getTime, isSessionValid } from "@/shared/utils/functions";
 import { UNAUTHORIZED, INVALID_CREDENTIALS } from "@/shared/utils/messages";
 import { encryptData, decryptData, errorResponse, requireAuthResponse } from "@/server/utils/functions";
@@ -100,28 +99,7 @@ export async function POST(req: NextRequest) {
                 );
             }
 
-            (async () => {
-                try {
-                    const settingsDb = initDb.db("college_db").collection("settings");
-                    const appSettings = await settingsDb.findOne({ id: "app-settings" });
-                    if (appSettings?.timetableCollection === false) return;
-
-                    const timetablesDb = initDb.db("college_db").collection("timetables");
-                    const timetableData = fetchTimetable(result);
-                    const dataHash = crypto
-                        .createHash("sha256")
-                        .update(JSON.stringify(timetableData))
-                        .digest("hex");
-
-                    const existingDoc = await timetablesDb.findOne({ hash: dataHash });
-                    if (!existingDoc) {
-                        await timetablesDb.insertOne({
-                            hash: dataHash,
-                            data: timetableData
-                        });
-                    }
-                } catch { }
-            })();
+            collectTimetable(result).catch((error) => console.error("Could not collect a timetable", error));
 
             return NextResponse.json({ success: true, message: "Success!", data: result, source: "Srmap Portal" });
         } else if ((!validSession && user.data) || (validSession && !sessionId)) {

@@ -3,8 +3,8 @@ import { deleteAppToken } from "@/server/app/accessTokens";
 import { openComparison, type ComparisonFailure } from "@/server/app/openComparison";
 import { errorResponse } from "@/server/utils/functions";
 import { PARAMETERS } from "@/shared/utils/messages";
+import { SESSION_ID } from "@/validators/srmapi/session";
 
-const SESSION_ID = /^[\w.!-]{16,200}$/;
 const STATUS: Record<ComparisonFailure, number> = { session: 401, portal: 503, profile: 422, blocked: 403 };
 
 export async function POST(req: NextRequest) {

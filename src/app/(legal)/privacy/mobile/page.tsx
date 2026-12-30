@@ -13,8 +13,8 @@ const sections = [
   {
     title: "Where your data goes",
     paragraphs: [
-      "Almost every page talks directly to the student portal at student.srmap.edu.in, with no Srmapi server in between. We never receive your password. Two pages, Files and Compare, use the Srmapi server at srmapi.mrpan.in and are described below.",
-      "Compare, Files, home screen widgets, the calendar download and the version check are part of the versions after 1.1.1. Version 1.1.1 and older versions do not have them and contact only the student portal and Google Analytics.",
+      "Almost every page talks directly to the student portal at student.srmap.edu.in, with no Srmapi server in between. We never receive your password. Three pages, Files, Compare and Vacant Rooms, use the Srmapi server at srmapi.mrpan.in and are described below.",
+      "Compare, Vacant Rooms, Files, home screen widgets, the calendar download and the version check are part of the versions after 1.1.1. Version 1.1.1 and older versions do not have them and contact only the student portal and Google Analytics.",
       "Your registration number and password are sent only to the student portal, over an encrypted connection, when you sign in and when the portal ends your session and the app signs you in again. The login CAPTCHA is read on your phone. Attendance codes, feedback and password recovery details that you submit also go only to the student portal.",
     ],
   },
@@ -25,6 +25,13 @@ const sections = [
       "The app then sends your current portal session, not your password. The server uses it once to read your profile, registered subjects and internal marks from the student portal, and does not store the session. It stores your registration number, semester, program and section, when and how often you used Compare, your course codes, and your internal marks with their assessment names. The marks are stored under a code derived from your registration number.",
       "Signed-in students see averages, highest and lowest marks and the number of students for a course or section, never names or registration numbers. A group can have a single contributor, so someone in a small group may be able to work out your marks.",
       "The temporary access token for Compare is deleted when you leave the page. If the phone cannot reach the server at that moment, the token expires within 15 minutes. Deleting it does not sign you out of the student portal or the Srmapi website.",
+    ],
+  },
+  {
+    title: "Finding vacant rooms",
+    paragraphs: [
+      "Vacant Rooms is optional and works the same way: nothing is sent until you tap Continue, and then the app sends your current portal session, not your password. The server uses it once to read your profile and timetable, and does not store the session. It stores your registration number, and when and how often you used the page.",
+      "It stores your timetable separately, with its subjects, teachers and rooms and your institution, program, semester, section and specialization, but without your name or registration number. Free rooms and teachers’ public timetables are worked out from these timetables. In a small group, a set of classes may still point to one person.",
     ],
   },
   {
@@ -53,7 +60,7 @@ const sections = [
     title: "Deleting your data",
     paragraphs: [
       "In the app’s Settings you can clear the saved pages and history, or remove an account together with its password. Uninstalling the app on Android removes everything saved on the phone. On an iPhone, remove your accounts in Settings before uninstalling, because the system can keep secure storage after an app is removed.",
-      "These steps leave your university records unchanged. If you used Compare, the record on the Srmapi server stays until you delete it. Sign in at srmapi.mrpan.in, open Settings, then Delete Account, or email srmapi.dev@gmail.com.",
+      "These steps leave your university records unchanged. If you used Compare or Vacant Rooms, the record on the Srmapi server stays until you delete it. Sign in at srmapi.mrpan.in, open Settings, then Delete Account, or email srmapi.dev@gmail.com. A shared timetable is not linked to you, so it stays until the team removes it.",
     ],
   },
   {

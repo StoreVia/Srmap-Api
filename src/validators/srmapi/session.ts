@@ -1,0 +1,1 @@
+export const SESSION_ID = /^[\w.!-]{16,200}$/;

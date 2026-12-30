@@ -1,21 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readFile } from "fs/promises";
-import { resolve } from "path";
 import { PARAMETERS } from "@/shared/utils/messages";
 import { requireAuthResponse, errorResponse } from "@/server/utils/functions";
 import ROOM_TYPES from "../../../types/server/room";
-import { ensureVacantFresh } from "@/server/vacant/vacant";
-import { useMongo } from "@/lib/database/useMongo";
-
-const MINIMUM_TIMETABLES = 100;
+import { countTimetables, MINIMUM_TIMETABLES, readVacantRooms } from "@/server/vacant/rooms";
 
 export async function GET(req: NextRequest) {
   const auth = await requireAuthResponse(req);
   if (auth instanceof NextResponse) return auth;
 
   try {
-    const db = (await useMongo()).db("college_db");
-    const timetableCount = await db.collection("timetables").countDocuments();
+    const timetableCount = await countTimetables();
 
     if (timetableCount < MINIMUM_TIMETABLES) {
       return NextResponse.json({
@@ -27,11 +21,7 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    await ensureVacantFresh();
-
-    const filePath = resolve("src/static/empty_classrooms.json");
-    const raw = await readFile(filePath, "utf-8");
-    const vacantData = JSON.parse(raw);
+    const vacantData = await readVacantRooms();
 
     const { searchParams } = new URL(req.url);
     const block = searchParams.get("block");
