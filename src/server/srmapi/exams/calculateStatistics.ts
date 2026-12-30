@@ -69,6 +69,13 @@ export function storeSubject(subject: InternalSubject): StoredSubject {
   };
 }
 
+export function sameMarks(a: StoredSubject[], b: StoredSubject[]): boolean {
+  const [first, second] = [a, b].map((subjects) =>
+    subjects.map(({ code, name, exams }) => JSON.stringify([code, name, exams.map((exam) => JSON.stringify(exam)).sort()])).sort(),
+  );
+  return first.length === second.length && first.every((subject, index) => subject === second[index]);
+}
+
 // One score is enough: a group with a single contributor shows that score.
 const MIN_STUDENTS = 1;
 
@@ -169,7 +176,7 @@ export function myMarks(subjects: StoredSubject[]): MySubjectMarks[] {
   return subjects.map((subject) => {
     const components = subject.exams
       .filter((exam) => exam.name)
-      .map((exam) => ({ name: exam.name, obtained: exam.converted.obtained, max: exam.converted.max }));
+      .map((exam) => ({ name: exam.name, obtained: exam.converted.obtained, max: exam.converted.max, conducted: exam.conducted }));
     const scored = components.filter((component) => component.obtained !== null && component.max !== null);
     return {
       code: subject.code,

@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
   if (typeof sessionId !== "string" || !SESSION_ID.test(sessionId)) return errorResponse(PARAMETERS);
 
   try {
-    const result = await openComparison(sessionId);
+    const result = await openComparison(sessionId, body.update === true);
     if ("failure" in result) return errorResponse(result.message, { code: result.failure }, STATUS[result.failure]);
     return NextResponse.json({ success: true, accessToken: result.accessToken });
   } catch (error) {

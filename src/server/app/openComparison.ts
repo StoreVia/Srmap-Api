@@ -12,7 +12,7 @@ type ComparisonAccess = { accessToken: string } | { failure: ComparisonFailure; 
 
 const PORTAL_DOWN = { failure: "portal", message: "The college site is not answering the Srmapi server. Try again later." } as const;
 
-export async function openComparison(sessionId: string): Promise<ComparisonAccess> {
+export async function openComparison(sessionId: string, update: boolean): Promise<ComparisonAccess> {
   let data: WebsiteData | null;
   try {
     data = await fetchFromWebsite(sessionId);
@@ -33,7 +33,7 @@ export async function openComparison(sessionId: string): Promise<ComparisonAcces
 
   const now = new Date();
   const users = (await useMongo()).db("college_db").collection("users");
-  await users.updateOne({ username }, { $set: { ...cohort, appInternalsAt: now }, $inc: { appInternalsCount: 1 }, $setOnInsert: { createdAt: now } }, { upsert: true });
+  await users.updateOne({ username }, { $set: { ...cohort, appInternalsAt: now }, ...(update ? {} : { $inc: { appInternalsCount: 1 } }), $setOnInsert: { createdAt: now } }, { upsert: true });
   await recordInternals(username, data, marks);
   return { accessToken: await issueAppToken(username) };
 }

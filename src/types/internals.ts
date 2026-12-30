@@ -46,7 +46,7 @@ export interface MySubjectMarks {
   /** Sum of the converted marks the student has so far. */
   obtained: number | null;
   max: number | null;
-  components: { name: string; obtained: number | null; max: number | null }[];
+  components: { name: string; obtained: number | null; max: number | null; conducted: { obtained: number | null; max: number | null } }[];
 }
 
 export interface InternalsStatistics {

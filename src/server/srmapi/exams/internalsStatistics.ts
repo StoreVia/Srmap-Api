@@ -8,6 +8,7 @@ import {
   myMarks,
   normalize,
   preferredCoursePrefix,
+  sameMarks,
   storeSubject,
   type InternalsStudent,
 } from "./calculateStatistics";
@@ -109,7 +110,7 @@ async function saveMarks(username: string, cohort: Cohort, subjectCodes: string[
       ? previous.subjectCodes
       : subjects.map((subject) => subject.code);
   const roster = Array.from(new Set(codes.map(normalize).filter(Boolean))).sort();
-  const marksChanged = JSON.stringify(subjects) !== JSON.stringify(previous?.subjects || []);
+  const marksChanged = !sameMarks(subjects, previous?.subjects || []);
   if (
     previous &&
     !marksChanged &&
