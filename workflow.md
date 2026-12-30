@@ -188,8 +188,12 @@ Failures carry a `code`: `session` (SRM session ended), `token` (access ended), 
 | Method and route | Input | Behavior |
 | --- | --- | --- |
 | `POST /api/faculty/[id]/comments/[commentId]/reports` | `reason` (`abuse`, `private`, `false` or `spam`), optional `replyId`, header `x-anonymous-voter` | Saves one report per student and post in `faculty_comment_reports` without a username, and tells the team on Discord about the first one. |
+| `DELETE /api/faculty/[id]/comments/[commentId]` | none | Admin only. Permanently removes a comment with its replies, votes and reports. |
+| `DELETE /api/faculty/[id]/comments/[commentId]/replies/[replyId]` | none | Admin only. Permanently removes one reply with its votes and reports. |
 | `GET /api/admin/faculty/reports` | none | Admin only. Lists the reported comments and replies. |
 | `POST /api/admin/faculty/reports` | `id`, `action` (`keep` or `remove`) | Admin only. Dismisses the reports, or permanently removes the post with its replies and votes. |
+
+New comments and replies pass the bad word filter in `src/server/moderation`, and a refusal has status 400 with the `code` `language`. The words are in `src/static/badWords.json`: `anywhere` is caught even inside a longer word, `whole` only as its own word or between `fillers`, and `allowed` holds normal words and names that must pass.
 
 Comments, replies and votes hold a random alias and hashed identifiers, never a username. Ratings in `faculty_ratings` hold the username so a student can edit them.
 

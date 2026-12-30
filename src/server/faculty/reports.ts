@@ -70,23 +70,29 @@ export async function dismissReports(targetId: string): Promise<void> {
   await reports.deleteMany({ targetId });
 }
 
-export async function removeReported(targetId: string): Promise<boolean> {
+export async function removePost(facultyId: string, targetType: CommentTarget, targetId: string, parentId?: string): Promise<boolean> {
   const { db, reports, comments, replies, votes } = await getCollections();
-  const report = await reports.findOne({ targetId });
-  if (!report) return false;
-
   const _id = new ObjectId(targetId);
   const targets = [targetId];
-  if (report.targetType === "comment") {
+  if (targetType === "comment") {
+    if (!(await comments.deleteOne({ _id, facultyId })).deletedCount) return false;
     const children = await replies.find({ commentId: targetId }, { projection: { _id: 1 } }).toArray();
     targets.push(...children.map((child) => child._id.toString()));
     await replies.deleteMany({ commentId: targetId });
-    await comments.deleteOne({ _id });
   } else {
-    await replies.deleteOne({ _id });
+    const { deletedCount } = await replies.deleteOne({ _id, facultyId, ...(parentId && { commentId: parentId }) });
+    if (!deletedCount) return false;
   }
   await votes.deleteMany({ targetId: { $in: targets } });
   await reports.deleteMany({ targetId: { $in: targets } });
-  await db.collection("faculty").updateOne({ _id: new ObjectId(report.facultyId) }, { $unset: { discussionCount: "", topLevelCommentCount: "" } });
+  await db.collection("faculty").updateOne({ _id: new ObjectId(facultyId) }, { $unset: { discussionCount: "", topLevelCommentCount: "" } });
+  return true;
+}
+
+export async function removeReported(targetId: string): Promise<boolean> {
+  const { reports } = await getCollections();
+  const report = await reports.findOne({ targetId });
+  if (!report) return false;
+  if (!(await removePost(report.facultyId, report.targetType, targetId))) await reports.deleteMany({ targetId });
   return true;
 }

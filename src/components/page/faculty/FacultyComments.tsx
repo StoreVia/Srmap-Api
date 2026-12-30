@@ -3,7 +3,7 @@
 import { useLocalStorageContext } from "@/context/LocalStorageContext";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Loader2, MessageCircle, Send, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Loader2, MessageCircle, Send, ThumbsDown, ThumbsUp, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SubCard } from "@/components/ui/sub-card";
@@ -21,10 +21,12 @@ interface ThreadProps {
 function CommentForm({
   reply,
   submitting,
+  failure,
   submit,
 }: {
   reply: boolean;
   submitting: boolean;
+  failure: string;
   submit: (content: string) => Promise<boolean>;
 }) {
   const [draft, setDraft] = useState("");
@@ -52,6 +54,7 @@ function CommentForm({
         placeholder={"Write a " + label + "…"}
         aria-label={"Write a " + label}
       />
+      {failure && <p role="alert" className="text-sm text-destructive">{failure}</p>}
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs text-muted-foreground">
           {draft.length}/{limit}
@@ -119,10 +122,11 @@ function Replies({
 }
 
 function CommentThread({ slug, parent, onCountChange }: ThreadProps) {
-  const { isAuthenticated, page, loading, submitting, pending, load, submit, vote, setReplyCount } = useFacultyComments(
+  const { isAuthenticated, isAdmin, page, loading, submitting, failure, pending, load, submit, vote, remove, setReplyCount } = useFacultyComments(
     slug,
     parent?.id,
   );
+  const [confirming, setConfirming] = useState<string | null>(null);
   const count = page?.commentCount;
   useEffect(() => {
     if (count !== undefined) onCountChange?.(count);
@@ -137,8 +141,8 @@ function CommentThread({ slug, parent, onCountChange }: ThreadProps) {
       </Button>
     );
 
-  const form = isAuthenticated && !parent?.isMine && !page.viewerHasCommented && (
-    <CommentForm reply={!!parent} submit={submit} submitting={submitting} />
+  const form = isAuthenticated && !parent?.isMine && (!page.viewerHasCommented || submitting) && (
+    <CommentForm reply={!!parent} submit={submit} submitting={submitting} failure={failure} />
   );
 
   return (
@@ -155,7 +159,7 @@ function CommentThread({ slug, parent, onCountChange }: ThreadProps) {
           to comment, reply, and vote.
         </p>
       )}
-      {page.viewerHasCommented && (
+      {page.viewerHasCommented && !submitting && (
         <p className="text-xs text-muted-foreground">You already commented.</p>
       )}
       {!page.items.length && (
@@ -193,6 +197,20 @@ function CommentThread({ slug, parent, onCountChange }: ThreadProps) {
                   {value === "like" ? entry.likes : entry.dislikes}
                 </Button>
               ))}
+              {isAdmin && (
+                <Button
+                  variant={confirming === entry.id ? "destructive" : "ghost"}
+                  size="sm"
+                  aria-label={confirming === entry.id ? "Delete permanently" : "Delete"}
+                  className={confirming === entry.id ? "" : "text-muted-foreground"}
+                  disabled={!!pending || entry.isPending}
+                  onBlur={() => setConfirming(null)}
+                  onClick={() => (confirming === entry.id ? remove(entry) : setConfirming(entry.id))}
+                >
+                  {pending === entry.id && confirming === entry.id ? <Loader2 className="animate-spin" /> : <Trash2 />}
+                  {confirming === entry.id && (entry.replyCount ? "Delete with replies" : "Delete permanently")}
+                </Button>
+              )}
               {!parent && <Replies slug={slug} parent={entry} onCountChange={setReplyCount} />}
             </div>
           </article>

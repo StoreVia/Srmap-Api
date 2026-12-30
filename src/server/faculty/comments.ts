@@ -150,6 +150,12 @@ export async function withCommentCounts<T extends { _id: string }>(items: T[]) {
   return items.map((item) => ({ ...item, commentCount: byId.get(item._id) ?? missing.get(item._id) ?? 0 }));
 }
 
+export async function countPosts(facultyId: string, commentId?: string) {
+  if (!commentId) return syncCommentCount(facultyId);
+  const { replies } = await getCollections();
+  return replies.countDocuments({ facultyId, commentId });
+}
+
 export async function resolveFaculty(id: string) {
   const client = await connectToSecondaryMongoClient();
   const faculty = client.db("faculty").collection("faculty");

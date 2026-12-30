@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireStudentResponse } from "@/server/app/requireStudent";
-import { errorResponse } from "@/server/utils/functions";
+import { hasBadWord } from "@/server/moderation/badWords";
+import { errorResponse, requireAuthResponseAdmin } from "@/server/utils/functions";
 import {
   COMMENT_LIMIT,
   REPLY_LIMIT,
@@ -8,11 +9,18 @@ import {
   isValidToken,
   normalizeCommentContent,
 } from "@/validators/faculty/comments";
-import { createComment, createReply, listComments, listReplies, resolveFaculty } from "./comments";
+import { countPosts, createComment, createReply, listComments, listReplies, resolveFaculty } from "./comments";
+import { removePost } from "./reports";
 
 interface CommentParams {
   id: string;
   commentId?: string;
+}
+
+interface RemoveParams {
+  id: string;
+  commentId: string;
+  replyId?: string;
 }
 
 export async function readCommentBody(req: NextRequest, maxBytes = 8192) {
@@ -64,6 +72,7 @@ export async function postComment(req: NextRequest, { id, commentId }: CommentPa
     const limit = commentId ? REPLY_LIMIT : COMMENT_LIMIT;
     const content = normalizeCommentContent(body.content, limit);
     if (!content) return errorResponse("Enter between 1 and " + limit + " characters.");
+    if (hasBadWord(content)) return errorResponse("This contains a word that is not allowed. Please reword it and post again.", { code: "language" });
     const faculty = await resolveFaculty(id);
     if (!faculty) return errorResponse("Faculty not found", {}, 404);
 
@@ -79,5 +88,22 @@ export async function postComment(req: NextRequest, { id, commentId }: CommentPa
     return NextResponse.json({ success: true, data }, { status: 201 });
   } catch {
     return errorResponse("Could not post your message", {}, 500);
+  }
+}
+
+export async function deletePost(req: NextRequest, { id, commentId, replyId }: RemoveParams) {
+  const auth = await requireAuthResponseAdmin(req);
+  if (auth instanceof NextResponse) return auth;
+  const target = replyId ?? commentId;
+  if (!isCommentId(commentId) || !isCommentId(target)) return errorResponse("Invalid comment");
+
+  try {
+    const faculty = await resolveFaculty(id);
+    const removed = faculty && (await removePost(faculty.facultyId, replyId ? "reply" : "comment", target, replyId && commentId));
+    if (!removed) return errorResponse("Comment or reply not found", {}, 404);
+    return NextResponse.json({ success: true, data: { commentCount: await countPosts(faculty.facultyId, replyId && commentId) } });
+  } catch (error) {
+    console.error("Could not delete a comment", error);
+    return errorResponse("Could not delete this", {}, 500);
   }
 }

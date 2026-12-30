@@ -49,12 +49,13 @@ function reportError(title: string, error: unknown) {
 }
 
 export function useFacultyComments(slug: string, parentId?: string) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isAdmin } = useAuth();
   const base = "/faculty/" + encodeURIComponent(slug) + "/comments";
   const path = parentId ? base + "/" + parentId + "/replies" : base;
   const [page, setPage] = useState<CommentPage | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [failure, setFailure] = useState("");
   const [pending, setPending] = useState<string | null>(null);
 
   const load = useCallback(
@@ -89,11 +90,12 @@ export function useFacultyComments(slug: string, parentId?: string) {
   // Shows the post immediately and swaps in the saved record once the server confirms it.
   async function submit(content: string) {
     if (!isAuthenticated || submitting || !page || page.viewerHasCommented) return false;
+    setFailure("");
     let headers: Record<string, string>;
     try {
       headers = anonymousHeaders(slug, "post");
     } catch (error) {
-      reportError("Unable to post message", error);
+      setFailure(extractErrorMessage(error));
       return false;
     }
     const tempId = "pending-" + newToken().slice(0, 12);
@@ -143,7 +145,7 @@ export function useFacultyComments(slug: string, parentId?: string) {
           },
       );
       if (isAxiosError(error) && error.response?.status === 409) await load();
-      reportError("Unable to post message", error);
+      setFailure(extractErrorMessage(error));
       return false;
     } finally {
       setSubmitting(false);
@@ -194,5 +196,26 @@ export function useFacultyComments(slug: string, parentId?: string) {
     }
   }
 
-  return { isAuthenticated, page, loading, submitting, pending, load, submit, vote, setReplyCount };
+  async function remove(item: CommentEntry) {
+    if (!isAdmin || pending || item.isPending) return;
+    setPending(item.id);
+    try {
+      const { data } = await API.delete(parentId ? path + "/" + item.id : base + "/" + item.id);
+      setPage(
+        (current) =>
+          current && {
+            ...current,
+            items: current.items.filter((row) => row.id !== item.id),
+            viewerHasCommented: current.viewerHasCommented && !item.isMine,
+            commentCount: data.data.commentCount,
+          },
+      );
+    } catch (error) {
+      reportError("Unable to delete", error);
+    } finally {
+      setPending(null);
+    }
+  }
+
+  return { isAuthenticated, isAdmin, page, loading, submitting, failure, pending, load, submit, vote, remove, setReplyCount };
 }
