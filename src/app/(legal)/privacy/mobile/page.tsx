@@ -14,6 +14,7 @@ const sections = [
     title: "Where your data goes",
     paragraphs: [
       "Almost every page talks directly to the student portal at student.srmap.edu.in, with no Srmapi server in between. We never receive your password. Two pages, Files and Compare, use the Srmapi server at srmapi.mrpan.in and are described below.",
+      "Compare, Files, home screen widgets, the calendar download and the version check are part of the versions after 1.1.1. Version 1.1.1 and older versions do not have them and contact only the student portal and Google Analytics.",
       "Your registration number and password are sent only to the student portal, over an encrypted connection, when you sign in and when the portal ends your session and the app signs you in again. The login CAPTCHA is read on your phone. Attendance codes, feedback and password recovery details that you submit also go only to the student portal.",
     ],
   },
@@ -38,6 +39,7 @@ const sections = [
     paragraphs: [
       "Your registration number, password, portal session and saved accounts are kept in the secure storage of your phone. Anyone with access to your unlocked phone may be able to use a saved account.",
       "The pages you open, such as attendance, timetable, marks, results, profile and photo, are saved in the private storage of the app so they open quickly and work without internet. An attendance copy is also saved for each day the app loads it. None of this is included in Android backups.",
+      "If you add a home screen widget on Android, a copy of your timetable, subjects and attendance is kept for it, and anyone who sees your home screen can read it. Marks are never shown on a widget. Logging out clears the widgets.",
     ],
   },
   {
