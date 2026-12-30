@@ -41,7 +41,7 @@ const sections = [
     paragraphs: [
       "You can browse the directory and discussions without an account. Sign in to rate, post, reply or vote. Each student can edit their rating. The discussion feature limits top-level comments to one per faculty member per browser identity and prevents replies to your own comment.",
       "Base feedback on your experience. Keep it about the teaching or course. Do not post personal attacks, threats, harassment, discriminatory abuse, false allegations, impersonations, spam or identifying details about other people. Do not manipulate votes or use additional identities to evade limits.",
-      "Comments and replies are public under random aliases. Readers can copy them. The discussion screen has no edit or delete control. Deleting your website account does not remove them. Ratings and posts reflect users’ views.",
+      "Comments and replies are public under random aliases. Readers can copy them. The discussion screen has no edit or delete control. Deleting your website account does not remove them. In the native app you can report a comment or reply, and the team can remove posts that break these terms. Ratings and posts reflect users’ views.",
     ],
   },
   {

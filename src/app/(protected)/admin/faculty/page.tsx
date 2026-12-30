@@ -7,6 +7,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import { RefreshCw, Database, CheckCircle2, AlertCircle, ShieldAlert, Calendar, Trash2, Star } from "lucide-react";
+import { FacultyReports } from "@/components/page/admin/FacultyReports";
 import { FacultyTimetableMeta } from "@/types/faculty";
 
 interface AdminFacultyData {
@@ -400,6 +401,8 @@ export default function FacultyAdminPage() {
           </div>
         </CardContent>
       </Card>
+
+      <FacultyReports />
 
       <Dialog open={!!resetTarget} onOpenChange={open => { if (!open && !isResetting) setResetTarget(null); }}>
         <DialogContent className="max-w-md">

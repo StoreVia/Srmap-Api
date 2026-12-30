@@ -1,11 +1,12 @@
 import { formatFacultyName } from "@/shared/utils/faculty";
 import { NextRequest, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
-import { requireAuthResponse, errorResponse } from "@/server/utils/functions";
+import { requireStudentResponse } from "@/server/app/requireStudent";
+import { errorResponse } from "@/server/utils/functions";
 import { useSecondaryMongo } from "@/lib/database/useMongo";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const auth = req.headers.has("authorization") ? await requireAuthResponse(req) : null;
+  const auth = req.headers.has("authorization") ? await requireStudentResponse(req) : null;
   if (auth instanceof NextResponse) return auth;
   const username = auth?.payload.username;
 

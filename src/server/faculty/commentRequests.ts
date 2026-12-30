@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { errorResponse, requireAuthResponse } from "@/server/utils/functions";
+import { requireStudentResponse } from "@/server/app/requireStudent";
+import { errorResponse } from "@/server/utils/functions";
 import {
   COMMENT_LIMIT,
   REPLY_LIMIT,
@@ -52,7 +53,7 @@ export async function getComments(req: NextRequest, { id, commentId }: CommentPa
 }
 
 export async function postComment(req: NextRequest, { id, commentId }: CommentParams) {
-  const auth = await requireAuthResponse(req);
+  const auth = await requireStudentResponse(req);
   if (auth instanceof NextResponse) return auth;
   const author = req.headers.get("x-anonymous-author");
   if (!isValidToken(author)) return errorResponse("Invalid anonymous author token");

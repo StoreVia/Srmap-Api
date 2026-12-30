@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAuthResponse, errorResponse } from "@/server/utils/functions";
+import { requireStudentResponse } from "@/server/app/requireStudent";
+import { errorResponse } from "@/server/utils/functions";
 import { resolveFaculty, setCommentVote } from "@/server/faculty/comments";
 import { readCommentBody } from "@/server/faculty/commentRequests";
 import { isValidToken } from "@/validators/faculty/comments";
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string; commentId: string }> }) {
-  const auth = await requireAuthResponse(req);
+  const auth = await requireStudentResponse(req);
   if (auth instanceof NextResponse) return auth;
 
   try {

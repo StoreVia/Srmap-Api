@@ -1,28 +1,14 @@
 import { useMongo } from "@/lib/database/useMongo";
-import { fetchFromWebsite, type WebsiteData } from "@/server/srmapi/fetchData";
-import { isBlocked } from "@/server/utils/functions";
 import { collectTimetable } from "@/server/vacant/collectTimetable";
 import { countTimetables, MINIMUM_TIMETABLES, readVacantRooms, type VacantRooms } from "@/server/vacant/rooms";
-import { USER_BLOCKED } from "@/shared/utils/messages";
+import { identifyStudent, type AppFailure, type StudentFailure } from "./identifyStudent";
 
-export type VacantFailure = "session" | "portal" | "blocked" | "timetables";
+export type VacantFailure = StudentFailure | "timetables";
 
-type VacantAnswer = { rooms: VacantRooms } | { failure: VacantFailure; message: string };
-
-const PORTAL_DOWN = { failure: "portal", message: "The college site is not answering the Srmapi server. Try again later." } as const;
-
-export async function openVacantRooms(sessionId: string): Promise<VacantAnswer> {
-  let data: WebsiteData | null;
-  try {
-    data = await fetchFromWebsite(sessionId);
-  } catch {
-    return PORTAL_DOWN;
-  }
-  if (!data) return PORTAL_DOWN;
-
-  const username = data.profile.registerNo?.replace(/\s+/g, "").toUpperCase();
-  if (!username) return { failure: "session", message: "The college site ended the session." };
-  if (await isBlocked(username)) return { failure: "blocked", message: USER_BLOCKED };
+export async function openVacantRooms(sessionId: string): Promise<{ rooms: VacantRooms } | AppFailure<VacantFailure>> {
+  const student = await identifyStudent(sessionId);
+  if ("failure" in student) return student;
+  const { username, data } = student;
 
   const now = new Date();
   const users = (await useMongo()).db("college_db").collection("users");

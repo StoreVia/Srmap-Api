@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
-import { requireAuthResponse, errorResponse } from "@/server/utils/functions";
+import { requireStudentResponse } from "@/server/app/requireStudent";
+import { errorResponse } from "@/server/utils/functions";
 import { useSecondaryMongo } from "@/lib/database/useMongo";
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireAuthResponse(req);
+  const auth = await requireStudentResponse(req);
   if (auth instanceof NextResponse) return auth;
 
   const { id } = await params;

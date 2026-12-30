@@ -1,7 +1,8 @@
 import { formatFacultyName } from "@/shared/utils/faculty";
 import { NextRequest, NextResponse } from "next/server";
 import { backfillMissingCommentCounts, withCommentCounts } from "@/server/faculty/comments";
-import { requireAuthResponse, errorResponse } from "@/server/utils/functions";
+import { requireStudentResponse } from "@/server/app/requireStudent";
+import { errorResponse } from "@/server/utils/functions";
 import { useSecondaryMongo } from "@/lib/database/useMongo";
 import { matchFacultyProfiles } from "@/server/faculty/timetableService";
 
@@ -99,7 +100,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireAuthResponse(req);
+  const auth = await requireStudentResponse(req);
   if (auth instanceof NextResponse) return auth;
 
   try {

@@ -1,3 +1,5 @@
+import type { ReportReason } from "@/types/facultyComments";
+
 export const COMMENT_LIMIT = 2000;
 export const REPLY_LIMIT = 1000;
 
@@ -17,4 +19,8 @@ export function normalizeCommentContent(value: unknown, maximumLength: number): 
 
 export function isValidToken(token: string | null): token is string {
   return token !== null && /^[a-f0-9]{64}$/i.test(token);
+}
+
+export function isReportReason(value: unknown): value is ReportReason {
+  return value === "abuse" || value === "private" || value === "false" || value === "spam";
 }
