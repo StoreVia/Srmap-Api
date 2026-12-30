@@ -170,15 +170,28 @@ All API responses are JSON. With the exception of `POST /api/auth/login`, `POST 
 | `POST /api/srmapi/feedback/subjects` | `sessionId` | Scrapes feedback subjects/faculty metadata. |
 | `POST /api/srmapi/feedback/submit` | `sessionId`, `comment`, `optionNo`, optional `selectedSubjectIds` | Checks feature toggle, submits ratings/comments for selected SRM subjects. |
 
-### Mobile app comparison (Database: `college_db`)
+### Mobile app access (Databases: `college_db`, `empty_classes`, `faculty`)
 
 | Method and route | Input | Behavior |
 | --- | --- | --- |
 | `POST /api/app/internals/session` | `sessionId` | Reads the profile, subjects and internal marks with the app's own SRM session, records the use on the `users` record, updates the comparison records and returns a temporary `accessToken`. The registration number comes from SRM, never from the request. |
 | `POST /api/app/internals/statistics` | `accessToken` as Bearer, comparison scope, optional `refresh` | Returns the same statistics as the website comparison. |
 | `DELETE /api/app/internals/session` | `accessToken` as Bearer | Deletes the token. Tokens also expire after 15 minutes. |
+| `POST /api/app/vacant` | `sessionId` | Reads the timetable with the app's own SRM session, stores it without the student's name or registration number, records the use on the `users` record and returns the vacant rooms of the week. |
+| `POST /api/app/faculty/session` | `sessionId` | Checks the student with the app's own SRM session and returns a temporary `accessToken` for the faculty routes. |
+| `DELETE /api/app/faculty/session` | `accessToken` as Bearer | Deletes the token. |
 
-Failures carry a `code`: `session` (SRM session ended), `token` (access ended), `portal` (SRM unreachable), `profile` or `blocked`. App tokens are random, stored hashed in `appAccessTokens`, hold no password and are not accepted by any other route.
+Failures carry a `code`: `session` (SRM session ended), `token` (access ended), `portal` (SRM unreachable), `profile`, `timetables` (too few collected timetables) or `blocked`. App tokens are random, stored hashed in `appAccessTokens` and hold no password. Each token has a scope: `internals` works only for the comparison, and `faculty` only for rating, commenting, voting, reporting and matching faculty names, next to the website's own sign-in.
+
+### Faculty comments and reports (Database: `faculty`)
+
+| Method and route | Input | Behavior |
+| --- | --- | --- |
+| `POST /api/faculty/[id]/comments/[commentId]/reports` | `reason` (`abuse`, `private`, `false` or `spam`), optional `replyId`, header `x-anonymous-voter` | Saves one report per student and post in `faculty_comment_reports` without a username, and tells the team on Discord about the first one. |
+| `GET /api/admin/faculty/reports` | none | Admin only. Lists the reported comments and replies. |
+| `POST /api/admin/faculty/reports` | `id`, `action` (`keep` or `remove`) | Admin only. Dismisses the reports, or permanently removes the post with its replies and votes. |
+
+Comments, replies and votes hold a random alias and hashed identifiers, never a username. Ratings in `faculty_ratings` hold the username so a student can edit them.
 
 ### Dynamic Resources Hub (Database: `resources`)
 

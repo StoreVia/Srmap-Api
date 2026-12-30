@@ -38,6 +38,8 @@
 | **Detailed Timetable** | Interactive weekly schedule with real-time "current class" tracker, room numbers, and subject details. |
 | **Examinations & Results** | Instant internal assessment marks, historical semester records, and exam ledger CGPA lookup. |
 | **Vacant Classrooms** | Automated empty room finder filtering by block, day of the week, and active time slot. |
+| **Faculty Directory** | Faculty profiles, teaching timetables, ratings and anonymous comments, with reports that admins review. |
+| **Mobile App API** | Marks comparison, vacant rooms and faculty access for the [Srmapi app](https://github.com/StoreVia/Srmapi-Native), checked with the student's own college session. |
 | **Built-in CAPTCHA Solver** | In-house Node.js TFLite neural solver solving portal CAPTCHA in ~2ms without external services. |
 | **Arcade Suite** | Built-in gaming center with interactive multiplayer/singleplayer Chess and speed Typing Test. |
 | **Dynamic Resources Hub** | Centralized study hub for past mid-term/end-sem question papers, lecture slides, and notes with in-app preview. |
