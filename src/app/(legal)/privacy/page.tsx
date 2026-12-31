@@ -51,6 +51,7 @@ const sections = [
   {
     title: "Google Analytics, Cloudflare and Discord",
     paragraphs: [
+      "For signed-in About Us visitors, we store a keyed hash of the registration number, the latest visit date in India and which team members’ social links they clicked. This lets us count unique visitors without saving names, registration numbers, sections or platforms in these records.",
       "We use Google Analytics to understand visits and page use. Google can receive page URLs, browser and device information, and identifiers stored in cookies. Your browser settings let you restrict cookies or clear existing site data.",
       "Cloudflare Turnstile checks requests such as sign-ins. SRMAPI sends the verification response and, when available, your IP address to Cloudflare. The separate CAPTCHA service records IP addresses, request counts, timestamps and block status for access management.",
       "Settings → Report an Issue sends your registration number, any email you provide, the report category, message and time to the team through Discord. The deletion process also sends your registration number and the reason you entered to Discord. Keep credentials and sensitive records out of these messages.",

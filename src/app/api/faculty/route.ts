@@ -10,7 +10,7 @@ const SORTS: Record<string, Record<string, 1 | -1>> = {
   comments: { topLevelCommentCount: -1, "ratingSummary.totalRatings": -1, _id: 1 },
   ratings: { "ratingSummary.totalRatings": -1, _id: 1 },
   rating_high: { "ratingSummary.overallAvg": -1, "ratingSummary.totalRatings": -1, _id: 1 },
-  rating_low: { hasRating: -1, "ratingSummary.overallAvg": 1, _id: 1 },
+  rating_low: { hasRating: -1, "ratingSummary.overallAvg": 1, "ratingSummary.totalRatings": -1, _id: 1 },
 };
 
 export async function GET(req: NextRequest) {

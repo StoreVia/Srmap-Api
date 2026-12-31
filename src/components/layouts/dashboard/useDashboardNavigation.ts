@@ -60,6 +60,7 @@ export function useDashboardNavigation() {
           { title: "Admin", path: "/admin" },
           { title: "Resource Admin", path: "/admin/resources" },
           { title: "Faculty Admin", path: "/admin/faculty" },
+          { title: "US Admin", path: "/admin/us" },
           { title: "Captcha Admin", path: "/admin/captcha" },
         ],
       });

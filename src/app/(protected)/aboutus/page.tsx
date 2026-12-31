@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
-import { useState } from "react";
+import API from "@/lib/api/axiosClient";
+import { useEffect, useRef, useState } from "react";
 import { Home } from "lucide-react";
 import { Icon } from "@iconify/react";
 import { useRouter } from "next/navigation";
@@ -14,12 +15,32 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 const AboutUs = () => {
   const [hoveredMember, setHoveredMember] = useState<number | null>(null);
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, activeAccountId } = useAuth();
   const router = useRouter();
+
+  const visitedAccount = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      visitedAccount.current = null;
+      return;
+    }
+    if (visitedAccount.current === activeAccountId) return;
+    visitedAccount.current = activeAccountId;
+    void API.post("/aboutus", { type: "visit" }).catch(() => {});
+  }, [isAuthenticated, activeAccountId]);
+
+  function openProfile(member: typeof teamMembers[number], platform: keyof typeof member.social) {
+    window.open(member.social[platform], "_blank", "noopener,noreferrer");
+    if (isAuthenticated) {
+      void API.post("/aboutus", { type: "click", member: member.handle }).catch(() => {});
+    }
+  }
 
   const teamMembers = [
     {
       id: 1,
+      handle: "brahmendra",
       name: "N.D Brahmendra",
       role: "Creator",
       bio: "Frontend & Backend Development.",
@@ -32,6 +53,7 @@ const AboutUs = () => {
     },
     {
       id: 2,
+      handle: "azam",
       name: "Mohammad Azam",
       role: "Creator",
       bio: "Development.",
@@ -44,6 +66,7 @@ const AboutUs = () => {
     },
     {
       id: 3,
+      handle: "lucky",
       name: "G. Lucky Abhinay",
       role: "Team",
       bio: "Frontend Development.",
@@ -56,6 +79,7 @@ const AboutUs = () => {
     },
     {
       id: 4,
+      handle: "surya",
       name: "L. Surya Teja",
       role: "Team",
       bio: "Frontend Development.",
@@ -82,6 +106,11 @@ const AboutUs = () => {
         </Button>
       )}
 
+      {isAuthenticated && (
+        <p className="mb-4 text-sm text-muted-foreground">
+          We use a hashed account identifier to count unique visits and social link clicks per team member.
+        </p>
+      )}
       <div className="grid gap-6 md:grid-cols-2">
         {teamMembers.map((member) => (
           <Card
@@ -118,9 +147,7 @@ const AboutUs = () => {
                     variant="outline"
                     size="sm"
                     className="flex items-center gap-2"
-                    onClick={() =>
-                      window.open(member.social.github, "_blank")
-                    }
+                    onClick={() => openProfile(member, "github")}
                   >
                     <Icon icon="simple-icons:github" className="h-4 w-4"/>
                     GitHub
@@ -132,9 +159,7 @@ const AboutUs = () => {
                     variant="outline"
                     size="sm"
                     className="flex items-center gap-2"
-                    onClick={() =>
-                      window.open(member.social.linkedin, "_blank")
-                    }
+                    onClick={() => openProfile(member, "linkedin")}
                   >
                     <Icon icon="simple-icons:linkedin" className="h-4 w-4"/>
                     LinkedIn
@@ -146,9 +171,7 @@ const AboutUs = () => {
                     variant="outline"
                     size="sm"
                     className="flex items-center gap-2"
-                    onClick={() =>
-                      window.open(member.social.instagram, "_blank")
-                    }
+                    onClick={() => openProfile(member, "instagram")}
                   >
                     <Icon icon="simple-icons:instagram" className="h-4 w-4"/>
                     Instagram
