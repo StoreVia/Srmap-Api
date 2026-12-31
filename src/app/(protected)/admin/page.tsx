@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { toast } from "@/hooks/utils/useToast";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -302,6 +303,7 @@ export default function AdminPage() {
 
   return (
     <div className="space-y-6">
+      <Button asChild variant="outline"><Link href="/admin/us">US Admin</Link></Button>
       {warningBox.open && (
         <WarningPopup
           title={warningBox.title}

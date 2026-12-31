@@ -22,5 +22,6 @@
   "/admin": true,
   "/admin/resources": true,
   "/admin/faculty": true,
+  "/admin/us": true,
   "/admin/captcha": true
 }
